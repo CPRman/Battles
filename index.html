@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BATTLES · A Genisly System</title>
+    <meta
+      name="description"
+      content="Three-dimensional pressure. A clock. Unreleased. Two figures. One room. The countdown is already running. An independent Unreal Engine combat-game experiment for Windows by Christopher Riley."
+    />
+    <meta name="theme-color" content="#f6f6f4" />
+    <meta name="color-scheme" content="light" />
+    <link rel="canonical" href="https://battles.genisly.com/" />
+    <link rel="icon" href="assets/genisly-favicon.svg" type="image/svg+xml" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="BATTLES" />
+    <meta property="og:url" content="https://battles.genisly.com/" />
+    <meta property="og:title" content="BATTLES · A Genisly System" />
+    <meta
+      property="og:description"
+      content="Three-dimensional pressure. A clock. Unreleased. Two figures. One room. The countdown is already running."
+    />
+    <meta property="og:image" content="https://battles.genisly.com/assets/battles-art.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1280" />
+    <meta property="og:image:height" content="720" />
+    <meta
+      property="og:image:alt"
+      content="Conceptual key art: two armored figures facing each other in a bright circular chamber divided by a thin red line."
+    />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="BATTLES · A Genisly System" />
+    <meta
+      name="twitter:description"
+      content="Three-dimensional pressure. A clock. Unreleased. Two figures. One room. The countdown is already running."
+    />
+    <meta name="twitter:image" content="https://battles.genisly.com/assets/battles-art.png" />
+    <meta
+      name="twitter:image:alt"
+      content="Conceptual key art: two armored figures facing each other in a bright circular chamber divided by a thin red line."
+    />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#overview">Skip to content</a>
+
+    <header class="site-header" id="top">
+      <div class="header-inner">
+        <div class="brand-cluster">
+          <a class="genisly-home" href="https://genisly.com" aria-label="Genisly home">
+            <img src="assets/genisly-mark.svg" width="28" height="28" alt="" />
+          </a>
+          <a class="wordmark" href="#overview">
+            <span class="wordmark-name">BATTLES</span>
+            <span class="tx-badge">TX-07</span>
+          </a>
+        </div>
+
+        <nav class="site-nav" id="site-nav" aria-label="Primary">
+          <a href="#overview">Overview</a>
+          <a href="#pillars">Pillars</a>
+          <a href="#chamber">Chamber</a>
+          <a href="#dossier">Dossier</a>
+          <a href="#access">Access</a>
+        </nav>
+
+        <div class="header-status">
+          <p class="restricted">
+            <span class="status-dot" aria-hidden="true"></span>
+            Restricted
+          </p>
+          <button
+            class="nav-toggle"
+            type="button"
+            aria-expanded="false"
+            aria-controls="site-nav"
+            aria-label="Open menu"
+          >
+            <span></span>
+            <span></span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero" id="overview" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="protocol">Protocol 07 // Combat experiment</p>
+          <h1 id="hero-title">BATTLES</h1>
+          <p class="tagline">Three-dimensional pressure. A clock. Unreleased.</p>
+          <p class="lead">Two figures. One room. The countdown is already running.</p>
+          <p class="credit">By Christopher Riley</p>
+
+          <dl class="meta-strip">
+            <div>
+              <dt>Status</dt>
+              <dd>Experimental Research</dd>
+            </div>
+            <div>
+              <dt>Platform</dt>
+              <dd>Windows (Build Target)</dd>
+            </div>
+            <div>
+              <dt>Engine</dt>
+              <dd>Unreal Engine</dd>
+            </div>
+            <div>
+              <dt>Access</dt>
+              <dd>Restricted</dd>
+            </div>
+          </dl>
+        </div>
+
+        <figure class="art-plate">
+          <div class="art-frame">
+            <span class="corner tl" aria-hidden="true"></span>
+            <span class="corner tr" aria-hidden="true"></span>
+            <span class="corner bl" aria-hidden="true"></span>
+            <span class="corner br" aria-hidden="true"></span>
+            <picture>
+              <source srcset="assets/battles-art.webp" type="image/webp" />
+              <img
+                src="assets/battles-art.png"
+                width="1280"
+                height="720"
+                alt="Conceptual key art: two armored figures, one dark graphite and one white, facing each other in a bright circular chamber divided by a thin red line."
+              />
+            </picture>
+          </div>
+          <figcaption>Imagery is conceptual.</figcaption>
+        </figure>
+      </section>
+
+      <section class="pillars" id="pillars" aria-labelledby="pillars-title">
+        <div class="section-head">
+          <p class="protocol">Fragments // Verified scope</p>
+          <h2 id="pillars-title">Pressure · Objective · Time</h2>
+          <p class="section-lead">
+            The public record names three fragments. Select one to read the experimental scope that is actually established.
+          </p>
+        </div>
+
+        <div class="pillar-shell">
+          <div class="pillar-tabs" role="tablist" aria-label="BATTLES fragments">
+            <button
+              class="pillar-tab is-active"
+              type="button"
+              role="tab"
+              id="tab-pressure"
+              aria-selected="true"
+              aria-controls="panel-pressure"
+            >
+              <span class="tab-index">01</span>
+              Pressure
+            </button>
+            <button
+              class="pillar-tab"
+              type="button"
+              role="tab"
+              id="tab-objective"
+              aria-selected="false"
+              aria-controls="panel-objective"
+              tabindex="-1"
+            >
+              <span class="tab-index">02</span>
+              Objective
+            </button>
+            <button
+              class="pillar-tab"
+              type="button"
+              role="tab"
+              id="tab-time"
+              aria-selected="false"
+              aria-controls="panel-time"
+              tabindex="-1"
+            >
+              <span class="tab-index">03</span>
+              Time
+            </button>
+          </div>
+
+          <div class="pillar-panels">
+            <article
+              class="pillar-panel is-active"
+              role="tabpanel"
+              id="panel-pressure"
+              aria-labelledby="tab-pressure"
+            >
+              <p class="protocol">Fragment 01 // Pressure</p>
+              <h3>Three-dimensional pressure</h3>
+              <p>
+                BATTLES is an independent Unreal Engine combat-game experiment for Windows. Development included 3D environments and combat mechanics. The key art holds the same idea in one room: two figures, facing, with nowhere else to stand.
+              </p>
+              <ul class="chip-row">
+                <li>3D environments</li>
+                <li>Combat mechanics</li>
+                <li>Windows</li>
+                <li>Unreal Engine</li>
+              </ul>
+            </article>
+
+            <article
+              class="pillar-panel"
+              role="tabpanel"
+              id="panel-objective"
+              aria-labelledby="tab-objective"
+              hidden
+            >
+              <p class="protocol">Fragment 02 // Objective</p>
+              <h3>The work inside the experiment</h3>
+              <p>
+                The development record also includes strategic gameplay experimentation, timed objectives, and fictional endgame systems. A complete feature list is not established from the current record.
+              </p>
+              <ul class="chip-row">
+                <li>Strategic gameplay experimentation</li>
+                <li>Timed objectives</li>
+                <li>Fictional endgame systems</li>
+              </ul>
+            </article>
+
+            <article
+              class="pillar-panel"
+              role="tabpanel"
+              id="panel-time"
+              aria-labelledby="tab-time"
+              hidden
+            >
+              <p class="protocol">Fragment 03 // Time</p>
+              <h3>A clock. Unreleased.</h3>
+              <p>
+                The public line is already timed: the countdown is already running. No release date has been announced. Windows is a build target, not a public release.
+              </p>
+              <ul class="chip-row">
+                <li>A clock</li>
+                <li>Unreleased</li>
+                <li>No release date announced</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="chamber" id="chamber" aria-labelledby="chamber-title">
+        <div class="chamber-inner">
+          <div class="section-head section-head-dark">
+            <p class="protocol">Conceptual study // Not a build readout</p>
+            <h2 id="chamber-title">Chamber</h2>
+            <p class="section-lead">
+              A site study of the circular room in the key art. Toggle a verified research area. The clock and tension line are conceptual. They do not describe unreleased mechanics or numbers.
+            </p>
+          </div>
+
+          <div class="chamber-stage">
+            <div class="chamber-visual" data-mode="environments">
+              <svg class="chamber-svg" viewBox="0 0 640 640" role="img" aria-labelledby="chamber-svg-title chamber-svg-desc">
+                <title id="chamber-svg-title">Conceptual chamber study</title>
+                <desc id="chamber-svg-desc">
+                  A circular chamber with two abstract figures and a thin vermilion dividing line. This drawing is a conceptual study, not gameplay.
+                </desc>
+                <defs>
+                  <radialGradient id="floorGlow" cx="50%" cy="58%" r="48%">
+                    <stop offset="0%" stop-color="#ffffff" stop-opacity="0.16" />
+                    <stop offset="100%" stop-color="#0b0b0d" stop-opacity="0" />
+                  </radialGradient>
+                </defs>
+                <circle class="ring ring-outer" cx="320" cy="320" r="292" />
+                <circle class="ring ring-mid" cx="320" cy="320" r="248" />
+                <circle class="ring ring-inner" cx="320" cy="320" r="198" />
+                <circle class="chamber-disk" cx="320" cy="320" r="198" />
+                <ellipse class="floor-glow" cx="320" cy="368" rx="168" ry="78" fill="url(#floorGlow)" />
+                <g class="panel-ticks" aria-hidden="true">
+                  <line x1="320" y1="28" x2="320" y2="58" />
+                  <line x1="320" y1="582" x2="320" y2="612" />
+                  <line x1="28" y1="320" x2="58" y2="320" />
+                  <line x1="582" y1="320" x2="612" y2="320" />
+                </g>
+                <g class="figure figure-dark" aria-hidden="true">
+                  <path d="M214 206 h18 l7 12 -3 16 h-26 l-3-16 z" />
+                  <path d="M202 238 h42 l6 22 -8 8 v36 h-10 v52 h-12 v-52 h-8 v52 h-12 v-52 h-10 v-36 l-8-8 z" />
+                </g>
+                <g class="figure figure-light" aria-hidden="true">
+                  <path d="M408 206 h18 l7 12 -3 16 h-26 l-3-16 z" />
+                  <path d="M396 238 h42 l6 22 -8 8 v36 h-10 v52 h-12 v-52 h-8 v52 h-12 v-52 h-10 v-36 l-8-8 z" />
+                </g>
+                <line class="divide-line" x1="122" y1="392" x2="518" y2="392" />
+                <circle class="clock-pip" cx="320" cy="392" r="3.5" />
+              </svg>
+
+              <div class="readout" aria-live="polite">
+                <p class="protocol">Conceptual clock</p>
+                <p class="clock-value" id="clock-value">00:48</p>
+                <p class="tension-label">Tension readout // Study</p>
+                <div class="tension-track" aria-hidden="true">
+                  <span class="tension-fill" id="tension-fill"></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="chamber-controls">
+              <div class="mode-list" role="tablist" aria-label="Verified research areas">
+                <button
+                  class="mode-btn is-active"
+                  type="button"
+                  role="tab"
+                  id="mode-environments"
+                  aria-selected="true"
+                  aria-controls="mode-copy"
+                  data-mode="environments"
+                >
+                  3D Environments
+                </button>
+                <button
+                  class="mode-btn"
+                  type="button"
+                  role="tab"
+                  id="mode-combat"
+                  aria-selected="false"
+                  aria-controls="mode-copy"
+                  data-mode="combat"
+                  tabindex="-1"
+                >
+                  Combat Mechanics
+                </button>
+                <button
+                  class="mode-btn"
+                  type="button"
+                  role="tab"
+                  id="mode-objectives"
+                  aria-selected="false"
+                  aria-controls="mode-copy"
+                  data-mode="objectives"
+                  tabindex="-1"
+                >
+                  Timed Objectives
+                </button>
+                <button
+                  class="mode-btn"
+                  type="button"
+                  role="tab"
+                  id="mode-endgame"
+                  aria-selected="false"
+                  aria-controls="mode-copy"
+                  data-mode="endgame"
+                  tabindex="-1"
+                >
+                  Fictional Endgame Systems
+                </button>
+              </div>
+
+              <div class="mode-copy" id="mode-copy" role="tabpanel" aria-labelledby="mode-environments">
+                <p class="protocol" id="mode-kicker">Study 01 // 3D Environments</p>
+                <h3 id="mode-title">The room is the first system.</h3>
+                <p id="mode-body">
+                  Development included 3D environments. This drawing studies the circular chamber from the key art. It is not a map, a level list, or a claim about unreleased spaces.
+                </p>
+              </div>
+
+              <p class="study-note">
+                Conceptual study only. Imagery is conceptual. No unreleased mechanic, duration, or count is stated here.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="dossier" id="dossier" aria-labelledby="dossier-title">
+        <div class="section-head">
+          <p class="protocol">Development record // Current sources</p>
+          <h2 id="dossier-title">Dossier</h2>
+          <p class="section-lead">
+            An independent Unreal Engine combat-game experiment for Windows. The grid below stays inside the verified record.
+          </p>
+        </div>
+
+        <dl class="spec-grid">
+          <div>
+            <dt>Project</dt>
+            <dd>BATTLES</dd>
+          </div>
+          <div>
+            <dt>Credit</dt>
+            <dd>By Christopher Riley</dd>
+          </div>
+          <div>
+            <dt>House</dt>
+            <dd>A Genisly system</dd>
+          </div>
+          <div>
+            <dt>Type</dt>
+            <dd>Independent combat-game experiment</dd>
+          </div>
+          <div>
+            <dt>Engine</dt>
+            <dd>Unreal Engine</dd>
+          </div>
+          <div>
+            <dt>Platform</dt>
+            <dd>Windows (build target)</dd>
+          </div>
+          <div>
+            <dt>Status</dt>
+            <dd>Experimental Research</dd>
+          </div>
+          <div>
+            <dt>Access</dt>
+            <dd>Restricted</dd>
+          </div>
+          <div>
+            <dt>Stages</dt>
+            <dd>Multiple experimental development stages</dd>
+          </div>
+          <div>
+            <dt>Builds</dt>
+            <dd>Windows development builds</dd>
+          </div>
+          <div>
+            <dt>Packages</dt>
+            <dd>Automated installation packages</dd>
+          </div>
+          <div>
+            <dt>Method</dt>
+            <dd>Iterative Unreal Engine development</dd>
+          </div>
+          <div class="spec-wide">
+            <dt>Development included</dt>
+            <dd>
+              3D environments, combat mechanics, strategic gameplay experimentation, timed objectives, and fictional endgame systems.
+            </dd>
+          </div>
+        </dl>
+
+        <aside class="status-note">
+          <p class="protocol">Honest status</p>
+          <p>
+            Windows is a build target, not a public release. No release date, pricing, player count, multiplayer support, or public download has been announced. A complete feature list and final release status are not established from the current record.
+          </p>
+        </aside>
+      </section>
+
+      <section class="access" id="access" aria-labelledby="access-title">
+        <div class="section-head">
+          <p class="protocol">Restricted // Inquiries</p>
+          <h2 id="access-title">Access</h2>
+          <p class="section-lead">
+            There is no public download on this site. Write to the studio for the subject that matches the request.
+          </p>
+        </div>
+
+        <div class="access-grid">
+          <a class="access-plate" href="mailto:beta@genisly.com">
+            <p class="protocol">Beta // Bugs // Product</p>
+            <h3>beta@genisly.com</h3>
+            <p>Beta access, bugs, and product questions.</p>
+          </a>
+          <a class="access-plate" href="mailto:invest@genisly.com">
+            <p class="protocol">Investment // Partnership</p>
+            <h3>invest@genisly.com</h3>
+            <p>Investment and partnership inquiries.</p>
+          </a>
+          <a class="access-plate" href="https://genisly.com">
+            <p class="protocol">Studio</p>
+            <h3>genisly.com</h3>
+            <p>Genisly, independent software in Seattle.</p>
+          </a>
+          <a class="access-plate" href="https://christopherpriley.com">
+            <p class="protocol">Credit</p>
+            <h3>christopherpriley.com</h3>
+            <p>Christopher Riley.</p>
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <a class="footer-brand" href="https://genisly.com" aria-label="Genisly home">
+          <img src="assets/genisly-mark-dark.svg" width="36" height="36" alt="" />
+          <span>Genisly</span>
+        </a>
+        <p class="footer-credit">By Christopher Riley</p>
+        <p class="footer-place">Seattle, Washington. Imagery is conceptual.</p>
+        <nav class="footer-nav" aria-label="Footer">
+          <a href="#overview">Overview</a>
+          <a href="#pillars">Pillars</a>
+          <a href="#chamber">Chamber</a>
+          <a href="#dossier">Dossier</a>
+          <a href="#access">Access</a>
+          <a href="mailto:beta@genisly.com">beta@genisly.com</a>
+          <a href="mailto:invest@genisly.com">invest@genisly.com</a>
+          <a href="https://genisly.com">genisly.com</a>
+          <a href="https://christopherpriley.com">christopherpriley.com</a>
+        </nav>
+      </div>
+    </footer>
+
+    <script src="script.js"></script>
+  </body>
+</html>
