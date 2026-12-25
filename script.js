@@ -3,7 +3,7 @@
   const nav = document.getElementById("site-nav");
   const toggle = document.querySelector(".nav-toggle");
   const navLinks = [...document.querySelectorAll(".site-nav a")];
-  const sections = ["overview", "pillars", "chamber", "dossier", "access"]
+  const sections = ["overview", "pillars", "battlefield", "dossier", "access"]
     .map((id) => document.getElementById(id))
     .filter(Boolean);
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -87,7 +87,27 @@
   const slides = [...document.querySelectorAll(".showcase-slide")];
   const showcaseTabs = [...document.querySelectorAll(".showcase-tab")];
   let showcaseIndex = 0;
-  let showcaseTimer = 0;
+  const heroVideo = document.getElementById("hero-video");
+  const videoToggle = document.getElementById("video-toggle");
+  let videoPausedByUser = reduceMotion;
+
+  const syncVideo = () => {
+    if (!heroVideo || !showcaseStage) return;
+    const onVideoScene = showcaseIndex === 0;
+    showcaseStage.classList.toggle("is-video-scene", onVideoScene);
+    showcaseStage.classList.toggle("is-reduced-motion", reduceMotion);
+    showcaseStage.classList.toggle("is-video-paused", videoPausedByUser || !onVideoScene);
+    if (!onVideoScene || videoPausedByUser || reduceMotion) {
+      heroVideo.pause();
+    } else {
+      const playAttempt = heroVideo.play();
+      if (playAttempt && playAttempt.catch) playAttempt.catch(() => {});
+    }
+    if (videoToggle) {
+      videoToggle.setAttribute("aria-pressed", String(videoPausedByUser || reduceMotion));
+      videoToggle.textContent = videoPausedByUser || reduceMotion ? "Play loop" : "Pause loop";
+    }
+  };
 
   const setShowcase = (index) => {
     showcaseIndex = (index + slides.length) % slides.length;
@@ -98,20 +118,30 @@
       tab.setAttribute("aria-selected", String(selected));
       tab.tabIndex = selected ? 0 : -1;
     });
+    syncVideo();
   };
 
   showcaseTabs.forEach((tab) => {
     tab.addEventListener("click", () => {
       setShowcase(Number(tab.dataset.index));
-      if (showcaseTimer) window.clearInterval(showcaseTimer);
-      if (!reduceMotion) {
-        showcaseTimer = window.setInterval(() => setShowcase(showcaseIndex + 1), 7000);
-      }
     });
   });
 
-  if (!reduceMotion) {
-    showcaseTimer = window.setInterval(() => setShowcase(showcaseIndex + 1), 7000);
+  if (videoToggle) {
+    videoToggle.addEventListener("click", () => {
+      videoPausedByUser = !videoPausedByUser;
+      syncVideo();
+    });
+  }
+
+  if (heroVideo) {
+    heroVideo.muted = true;
+    heroVideo.playsInline = true;
+    if (reduceMotion) {
+      heroVideo.pause();
+      heroVideo.removeAttribute("autoplay");
+    }
+    syncVideo();
   }
 
   if (showcaseStage && !reduceMotion) {
@@ -119,13 +149,13 @@
       const rect = showcaseStage.getBoundingClientRect();
       const x = ((event.clientX - rect.left) / rect.width - 0.5) * 12;
       const y = ((event.clientY - rect.top) / rect.height - 0.5) * 10;
-      const active = showcaseStage.querySelector(".showcase-slide.is-active img");
+      const active = showcaseStage.querySelector(".showcase-slide.is-active img, .showcase-slide.is-active video");
       if (active) active.style.translate = `${x}px ${y}px`;
     });
     showcaseStage.addEventListener("pointerleave", () => {
       slides.forEach((slide) => {
-        const img = slide.querySelector("img");
-        if (img) img.style.translate = "0px 0px";
+        const media = slide.querySelector("img, video");
+        if (media) media.style.translate = "0px 0px";
       });
     });
   }
@@ -135,12 +165,13 @@
   const modeLabel = document.getElementById("battle-mode-label");
   const pulseBtn = document.getElementById("pulse-btn");
   const pauseBtn = document.getElementById("pause-btn");
+  const pressureGraphite = document.getElementById("pressure-graphite");
+  const pressureWhite = document.getElementById("pressure-white");
   const modeButtons = [...document.querySelectorAll(".battle-controls .mode-btn")];
 
   if (canvas) {
     const ctx = canvas.getContext("2d", { alpha: false });
     const CYCLE = 48;
-    const UNIT_COUNT = 56;
     const state = {
       mode: "assault",
       paused: false,
@@ -151,17 +182,23 @@
       pulse: 0,
       core: 0.18,
       units: [],
-      covers: [],
+      rocks: [],
+      beacons: [],
+      clouds: [],
       tracers: [],
+      shells: [],
+      missiles: [],
       particles: [],
+      smoke: [],
       shocks: [],
-      beams: [],
+      shake: 0,
+      pressure: 0.5,
     };
 
     const modeNames = {
       assault: "Full Assault",
-      siege: "Objective Siege",
-      endgame: "Endgame Surge",
+      barrage: "Artillery Barrage",
+      endgame: "Endgame Strike",
       overhead: "Tactical Overhead",
     };
 
@@ -181,70 +218,84 @@
 
     let view = resizeCanvas();
 
-    const project = (x, z) => {
+    const project = (x, z, elev = 0) => {
       if (state.mode === "overhead") {
-        const cx = view.width * 0.5;
-        const cy = view.height * 0.54;
-        const radius = Math.min(view.width, view.height) * 0.42;
         return {
-          x: cx + x * radius,
-          y: cy + (z - 0.5) * radius * 1.7,
+          x: view.width * 0.5 + x * view.width * 0.42,
+          y: view.height * (view.width < 520 ? 0.58 : 0.54) + (z - 0.5) * view.height * 0.72,
           s: 1,
         };
       }
-      const horizon = view.height * 0.28;
-      const depth = view.height * 0.66;
-      const persp = 0.46 + z * 0.78;
+      const horizon = view.height * (view.width < 520 ? 0.4 : 0.3);
+      const depth = view.height * (view.width < 520 ? 0.48 : 0.62);
+      const persp = 0.48 + z * 0.78;
       return {
         x: view.width * 0.5 + x * view.width * 0.46 * persp,
-        y: horizon + z * depth,
+        y: horizon + z * depth - elev * persp,
         s: persp,
       };
     };
 
-    const spawnUnits = () => {
+    const spawnWorld = () => {
       state.units = [];
-      for (let i = 0; i < UNIT_COUNT; i += 1) {
-        const dark = i < UNIT_COUNT / 2;
-        const squad = i % 4;
-        state.units.push({
-          dark,
-          squad,
-          x: dark ? rand(-0.88, -0.22) : rand(0.22, 0.88),
-          z: 0.22 + (squad * 0.16) + rand(-0.05, 0.08),
-          vx: 0,
-          vz: 0,
-          fire: rand(0.05, 0.45),
-          flash: 0,
-          bob: rand(0, Math.PI * 2),
-        });
-      }
-    };
-
-    const spawnCovers = () => {
-      state.covers = [
-        { x: -0.62, z: 0.34, w: 0.12, d: 0.08 },
-        { x: -0.48, z: 0.58, w: 0.1, d: 0.09 },
-        { x: -0.7, z: 0.76, w: 0.14, d: 0.08 },
-        { x: -0.34, z: 0.46, w: 0.09, d: 0.07 },
-        { x: 0.62, z: 0.34, w: 0.12, d: 0.08 },
-        { x: 0.48, z: 0.58, w: 0.1, d: 0.09 },
-        { x: 0.7, z: 0.76, w: 0.14, d: 0.08 },
-        { x: 0.34, z: 0.46, w: 0.09, d: 0.07 },
-        { x: -0.22, z: 0.7, w: 0.08, d: 0.06 },
-        { x: 0.22, z: 0.7, w: 0.08, d: 0.06 },
+      state.tracers = [];
+      state.shells = [];
+      state.missiles = [];
+      state.particles = [];
+      state.smoke = [];
+      state.shocks = [];
+      const roster = [
+        "tank", "tank", "tank", "tank", "tank", "tank",
+        "artillery", "artillery", "artillery",
+        "interceptor", "interceptor", "interceptor", "interceptor",
+        "gunship", "gunship", "gunship",
       ];
-    };
-
-    const spawnBeams = () => {
-      state.beams = Array.from({ length: 7 }, (_, i) => ({
-        x: -0.7 + i * 0.23,
-        sway: rand(0, Math.PI * 2),
+      roster.forEach((kind, i) => {
+        [true, false].forEach((dark) => {
+          const lane = i % 4;
+          const back = kind === "artillery";
+          state.units.push({
+            dark,
+            kind,
+            lane,
+            x: dark
+              ? (kind === "interceptor" ? rand(-0.92, -0.55) : back ? rand(-0.88, -0.58) : rand(-0.78, -0.28))
+              : (kind === "interceptor" ? rand(0.55, 0.92) : back ? rand(0.58, 0.88) : rand(0.28, 0.78)),
+            z: back ? rand(0.16, 0.28) : kind === "gunship" ? rand(0.22, 0.7) : 0.3 + lane * 0.14 + rand(-0.04, 0.05),
+            vx: 0,
+            vz: 0,
+            fire: rand(0.08, 0.5),
+            flash: 0,
+            recoil: 0,
+            turret: dark ? 0.1 : Math.PI - 0.1,
+            bob: rand(0, Math.PI * 2),
+          });
+        });
+      });
+      state.rocks = [
+        { x: -0.55, z: 0.42, s: 1.1 },
+        { x: -0.28, z: 0.62, s: 0.8 },
+        { x: 0.22, z: 0.48, s: 0.95 },
+        { x: 0.58, z: 0.7, s: 1.2 },
+        { x: -0.72, z: 0.78, s: 0.9 },
+        { x: 0.74, z: 0.4, s: 0.75 },
+        { x: 0.08, z: 0.82, s: 1.05 },
+      ];
+      state.beacons = [
+        { x: -0.18, z: 0.46 },
+        { x: 0.16, z: 0.58 },
+        { x: 0.02, z: 0.34 },
+      ];
+      state.clouds = Array.from({ length: 6 }, (_, i) => ({
+        x: rand(-0.2, 1.1),
+        y: 0.06 + (i % 3) * 0.05,
+        w: rand(0.16, 0.28),
+        v: rand(0.008, 0.018),
       }));
     };
 
     const addParticle = (x, y, color, speed, life, size) => {
-      if (state.particles.length > 220) state.particles.shift();
+      if (state.particles.length > 240) state.particles.shift();
       const angle = rand(0, Math.PI * 2);
       state.particles.push({
         x,
@@ -262,11 +313,12 @@
       state.shocks.push({ x, y, r: 6, power, life: 1 });
     };
 
-    const triggerPulse = () => {
+    const triggerStrike = (x = view.width * 0.5, y = view.height * 0.58) => {
       state.pulse = 1;
-      addShock(view.width * 0.5, view.height * 0.62, 2.4);
-      for (let i = 0; i < 36; i += 1) {
-        addParticle(view.width * 0.5, view.height * 0.58, "#E13A2A", rand(1.2, 4.2), rand(0.5, 1.1), rand(1.2, 2.6));
+      state.shake = 11;
+      addShock(x, y, 2.5);
+      for (let i = 0; i < 40; i += 1) {
+        addParticle(x, y, "#E13A2A", rand(1.2, 4.4), rand(0.5, 1.15), rand(1.2, 2.6));
       }
     };
 
@@ -278,7 +330,7 @@
         state.remaining -= 1;
         if (state.remaining <= 0) {
           state.remaining = CYCLE;
-          triggerPulse();
+          triggerStrike();
         }
       }
       state.core = 0.16 + ((CYCLE - state.remaining) / CYCLE) * 0.84;
@@ -305,50 +357,78 @@
       return best;
     };
 
-    const avoidCover = (unit) => {
-      state.covers.forEach((cover) => {
-        const dx = unit.x - cover.x;
-        const dz = unit.z - cover.z;
-        if (Math.abs(dx) < cover.w && Math.abs(dz) < cover.d) {
-          unit.x += dx > 0 ? 0.012 : -0.012;
+    const avoidRocks = (unit) => {
+      if (unit.kind === "gunship") return;
+      state.rocks.forEach((rock) => {
+        const dx = unit.x - rock.x;
+        const dz = unit.z - rock.z;
+        if (Math.abs(dx) < 0.08 * rock.s && Math.abs(dz) < 0.06 * rock.s) {
+          unit.x += dx > 0 ? 0.014 : -0.014;
           unit.z += dz > 0 ? 0.01 : -0.01;
         }
       });
     };
 
     const updateUnits = (dt) => {
-      const aggression = state.mode === "endgame" ? 1.35 : state.mode === "siege" ? 0.9 : 1.1;
+      const aggression = state.mode === "endgame" ? 1.3 : state.mode === "barrage" ? 1.15 : 1.05;
       state.units.forEach((unit) => {
         const enemy = nearestEnemy(unit);
-        const towardCore = state.mode === "siege" || state.mode === "endgame";
-        const lane = -0.34 + unit.squad * 0.22;
-        const targetX = towardCore ? (unit.dark ? -0.16 : 0.16) : (unit.dark ? -0.2 : 0.2);
-        const targetZ = towardCore ? 0.5 + lane * 0.15 : 0.28 + unit.squad * 0.16;
-        unit.vx += (targetX - unit.x) * 0.28 * aggression * dt;
-        unit.vz += (targetZ - unit.z) * 0.22 * dt;
-        unit.vx += Math.sin(state.time * 1.4 + unit.bob) * 0.08 * dt;
+        const towardCore = state.mode === "endgame";
+        const holdRidge = unit.kind === "artillery" && state.mode !== "endgame";
+        const targetX = towardCore
+          ? (unit.dark ? -0.16 : 0.16)
+          : holdRidge
+            ? (unit.dark ? -0.7 : 0.7)
+            : unit.kind === "interceptor"
+              ? (unit.dark ? -0.62 : 0.62)
+              : (unit.dark ? -0.38 : 0.38);
+        const targetZ = holdRidge ? 0.2 + unit.lane * 0.03 : 0.3 + unit.lane * 0.14;
+        const speed = unit.kind === "interceptor" ? 0.42 : unit.kind === "gunship" ? 0.34 : unit.kind === "artillery" ? 0.12 : 0.22;
+        unit.vx += (targetX - unit.x) * speed * aggression * dt;
+        unit.vz += (targetZ - unit.z) * speed * 0.8 * dt;
+        if (unit.kind === "interceptor") unit.vx += Math.sin(state.time * 2.6 + unit.bob) * 0.22 * dt;
+        if (unit.kind === "gunship") unit.z = clamp(unit.z + Math.sin(state.time * 1.5 + unit.bob) * 0.05 * dt, 0.14, 0.9);
         unit.x = clamp(unit.x + unit.vx, -0.95, 0.95);
         unit.z = clamp(unit.z + unit.vz, 0.12, 0.94);
         unit.vx *= 0.86;
         unit.vz *= 0.86;
-        avoidCover(unit);
+        avoidRocks(unit);
         unit.flash = Math.max(0, unit.flash - dt * 6);
-        unit.fire -= dt * aggression;
+        unit.recoil = Math.max(0, unit.recoil - dt * 5);
+        const fireRate = unit.kind === "artillery" ? 0.55 : unit.kind === "interceptor" ? 1.7 : 1;
+        unit.fire -= dt * aggression * fireRate * (state.mode === "barrage" && (unit.kind === "artillery" || unit.kind === "gunship") ? 1.6 : 1);
+        if (enemy) unit.turret = Math.atan2(enemy.z - unit.z, enemy.x - unit.x);
         if (enemy && unit.fire <= 0) {
-          unit.fire = rand(0.16, 0.48) / aggression;
+          unit.fire = (unit.kind === "artillery" ? rand(1.1, 1.7) : unit.kind === "tank" ? rand(0.38, 0.7) : rand(0.12, 0.3)) / aggression;
           unit.flash = 1;
-          const from = project(unit.x, unit.z);
-          const to = project(enemy.x, enemy.z);
-          state.tracers.push({
-            x: from.x,
-            y: from.y - 10 * from.s,
-            tx: to.x,
-            ty: to.y - 10 * to.s,
-            life: 1,
-            dark: unit.dark,
-          });
+          unit.recoil = unit.kind === "tank" || unit.kind === "artillery" ? 1 : 0.3;
+          const from = project(unit.x, unit.z, unit.kind === "gunship" ? 28 : 8);
+          const to = project(enemy.x, enemy.z, 4);
+          if (unit.kind === "artillery") {
+            state.shells.push({ x: from.x, y: from.y, tx: to.x, ty: to.y, t: 0, dark: unit.dark });
+          } else if (unit.kind === "gunship") {
+            state.missiles.push({ x: from.x, y: from.y, tx: to.x, ty: to.y, t: 0, dark: unit.dark });
+          } else {
+            state.tracers.push({
+              x: from.x,
+              y: from.y,
+              tx: to.x,
+              ty: to.y,
+              life: 1,
+              dark: unit.dark,
+            });
+          }
         }
       });
+      const graphite = state.units.filter((unit) => unit.dark);
+      const white = state.units.filter((unit) => !unit.dark);
+      const gPush = graphite.reduce((sum, unit) => sum + (unit.x + 1), 0) / Math.max(1, graphite.length);
+      const wPush = white.reduce((sum, unit) => sum + (1 - unit.x), 0) / Math.max(1, white.length);
+      state.pressure = clamp(0.5 + (gPush - wPush) * 0.35, 0.18, 0.82);
+      if (pressureGraphite && pressureWhite) {
+        pressureGraphite.style.width = `${state.pressure * 100}%`;
+        pressureWhite.style.width = `${(1 - state.pressure) * 100}%`;
+      }
     };
 
     const updateFx = (dt) => {
@@ -356,10 +436,27 @@
         bolt.life -= dt * 3.4;
         bolt.x += (bolt.tx - bolt.x) * 0.28;
         bolt.y += (bolt.ty - bolt.y) * 0.28;
-        if (bolt.life < 0.18) {
-          addParticle(bolt.tx, bolt.ty, bolt.dark ? "#f2f2ee" : "#E13A2A", rand(0.6, 2.2), 0.35, rand(1, 2.2));
-        }
+        if (bolt.life < 0.18) addParticle(bolt.tx, bolt.ty, bolt.dark ? "#f2f2ee" : "#E13A2A", rand(0.6, 2.2), 0.35, rand(1, 2.2));
         return bolt.life > 0;
+      });
+      const advanceArc = (shot, speed, arc) => {
+        shot.t += dt * speed;
+        if (shot.t >= 1) {
+          addParticle(shot.tx, shot.ty, "#E13A2A", rand(0.8, 2.8), 0.5, rand(1.2, 2.4));
+          if (state.smoke.length < 24) {
+            state.smoke.push({ x: shot.tx, y: shot.ty, r: 8, life: 1.6, max: 1.6 });
+          }
+          return false;
+        }
+        return true;
+      };
+      state.shells = state.shells.filter((shell) => advanceArc(shell, 0.72, 70));
+      state.missiles = state.missiles.filter((shell) => advanceArc(shell, 1.05, 36));
+      state.smoke = state.smoke.filter((plume) => {
+        plume.life -= dt;
+        plume.y -= 10 * dt;
+        plume.r += 8 * dt;
+        return plume.life > 0;
       });
       state.particles = state.particles.filter((p) => {
         p.life -= dt;
@@ -374,170 +471,328 @@
         return shock.life > 0;
       });
       state.pulse = Math.max(0, state.pulse - dt * 0.7);
-      if (Math.random() < 0.35) {
-        addParticle(rand(0, view.width), view.height * rand(0.45, 0.95), "rgba(225,58,42,0.85)", rand(0.1, 0.5), rand(0.8, 1.6), rand(0.8, 1.8));
-      }
+      state.shake = Math.max(0, state.shake - dt * 18);
+      state.clouds.forEach((cloud) => {
+        cloud.x += cloud.v * dt;
+        if (cloud.x > 1.2) cloud.x = -0.25;
+      });
     };
 
-    const drawChamber = () => {
+    const drawSky = () => {
       const { width, height } = view;
-      ctx.fillStyle = "#070709";
-      ctx.fillRect(0, 0, width, height);
-
-      const wall = ctx.createLinearGradient(0, 0, 0, height);
-      wall.addColorStop(0, "#15161a");
-      wall.addColorStop(0.45, "#0c0d10");
-      wall.addColorStop(1, "#08080a");
-      ctx.fillStyle = wall;
-      ctx.fillRect(0, 0, width, height);
-
-      ctx.save();
-      ctx.strokeStyle = "rgba(173,173,175,0.18)";
-      ctx.lineWidth = 1;
-      for (let i = 0; i < 9; i += 1) {
-        const y = height * 0.08 + i * height * 0.03;
-        const rx = Math.max(8, width * (0.46 - i * 0.012));
-        const ry = Math.max(4, height * 0.05);
-        ctx.beginPath();
-        ctx.ellipse(width * 0.5, y, rx, ry, 0, 0, Math.PI * 2);
-        ctx.stroke();
+      const sky = ctx.createLinearGradient(0, 0, 0, height);
+      if (state.mode === "overhead") {
+        sky.addColorStop(0, "#6d6254");
+        sky.addColorStop(1, "#3f3a32");
+      } else {
+        sky.addColorStop(0, "#2a3140");
+        sky.addColorStop(0.28, "#6a5a52");
+        sky.addColorStop(0.46, "#c48a62");
+        sky.addColorStop(1, "#3a332c");
       }
-      ctx.restore();
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, width, height);
 
-      state.beams.forEach((beam, index) => {
-        const sway = Math.sin(state.time * 0.35 + beam.sway) * 18;
-        const x = width * (0.5 + beam.x * 0.42) + sway;
-        const grad = ctx.createLinearGradient(x, 0, x, height * 0.72);
-        grad.addColorStop(0, "rgba(255,255,255,0.16)");
-        grad.addColorStop(1, "rgba(255,255,255,0)");
-        ctx.fillStyle = grad;
+      if (state.mode !== "overhead") {
+        ctx.fillStyle = "rgba(255, 214, 170, 0.18)";
         ctx.beginPath();
-        ctx.moveTo(x - 10, 0);
-        ctx.lineTo(x + 10, 0);
-        ctx.lineTo(x + 46 + index, height * 0.78);
-        ctx.lineTo(x - 46 - index, height * 0.78);
+        ctx.arc(width * 0.72, height * 0.16, Math.max(18, width * 0.06), 0, Math.PI * 2);
+        ctx.fill();
+        state.clouds.forEach((cloud) => {
+          ctx.fillStyle = "rgba(230, 226, 220, 0.22)";
+          ctx.beginPath();
+          ctx.ellipse(cloud.x * width, cloud.y * height, cloud.w * width, height * 0.035, 0, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.fillStyle = "#3a342e";
+        ctx.beginPath();
+        ctx.moveTo(0, height * 0.34);
+        ctx.lineTo(width * 0.12, height * 0.22);
+        ctx.lineTo(width * 0.24, height * 0.3);
+        ctx.lineTo(width * 0.38, height * 0.18);
+        ctx.lineTo(width * 0.52, height * 0.29);
+        ctx.lineTo(width * 0.68, height * 0.2);
+        ctx.lineTo(width * 0.84, height * 0.28);
+        ctx.lineTo(width, height * 0.21);
+        ctx.lineTo(width, height * 0.4);
+        ctx.lineTo(0, height * 0.4);
         ctx.closePath();
         ctx.fill();
-      });
-
-      ctx.beginPath();
-      if (state.mode === "overhead") {
-        ctx.ellipse(width * 0.5, height * 0.54, Math.max(8, width * 0.42), Math.max(8, height * 0.4), 0, 0, Math.PI * 2);
-      } else {
-        ctx.moveTo(width * 0.02, height * 0.96);
-        ctx.quadraticCurveTo(width * 0.5, height * 1.02, width * 0.98, height * 0.96);
-        ctx.lineTo(width * 0.7, height * 0.3);
-        ctx.quadraticCurveTo(width * 0.5, height * 0.24, width * 0.3, height * 0.3);
+        ctx.fillStyle = "#4a433a";
+        ctx.beginPath();
+        ctx.moveTo(0, height * 0.4);
+        ctx.lineTo(width * 0.18, height * 0.3);
+        ctx.lineTo(width * 0.34, height * 0.38);
+        ctx.lineTo(width * 0.5, height * 0.28);
+        ctx.lineTo(width * 0.7, height * 0.37);
+        ctx.lineTo(width, height * 0.31);
+        ctx.lineTo(width, height * 0.46);
+        ctx.lineTo(0, height * 0.46);
         ctx.closePath();
+        ctx.fill();
       }
-      const floor = ctx.createLinearGradient(0, height * 0.34, 0, height);
-      floor.addColorStop(0, "#1a1b1f");
-      floor.addColorStop(1, "#0d0e11");
-      ctx.fillStyle = floor;
+    };
+
+    const drawTerrain = () => {
+      const { width, height } = view;
+      if (state.mode === "overhead") {
+        ctx.fillStyle = "#5a5146";
+        ctx.fillRect(0, 0, width, height);
+        for (let i = 0; i < 8; i += 1) {
+          ctx.strokeStyle = `rgba(225, 214, 190, ${0.12 + i * 0.02})`;
+          ctx.beginPath();
+          ctx.ellipse(width * 0.5, height * 0.54, width * (0.12 + i * 0.05), height * (0.08 + i * 0.04), 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      } else {
+        const ground = ctx.createLinearGradient(0, height * 0.34, 0, height);
+        ground.addColorStop(0, "#6a5c4c");
+        ground.addColorStop(0.45, "#4d4338");
+        ground.addColorStop(1, "#2f2a24");
+        ctx.fillStyle = ground;
+        ctx.beginPath();
+        ctx.moveTo(0, height * 0.4);
+        ctx.quadraticCurveTo(width * 0.5, height * 0.34, width, height * 0.4);
+        ctx.lineTo(width, height);
+        ctx.lineTo(0, height);
+        ctx.closePath();
+        ctx.fill();
+        for (let i = 1; i <= 7; i += 1) {
+          const z = 0.14 + i * 0.11;
+          const left = project(-0.96, z);
+          const right = project(0.96, z);
+          ctx.strokeStyle = `rgba(232, 220, 196, ${0.08 + i * 0.015})`;
+          ctx.beginPath();
+          ctx.moveTo(left.x, left.y);
+          ctx.quadraticCurveTo(width * 0.5, left.y + 8, right.x, right.y);
+          ctx.stroke();
+        }
+      }
+
+      state.beacons.forEach((beacon) => {
+        const p = project(beacon.x, beacon.z);
+        ctx.strokeStyle = "rgba(225,58,42,0.85)";
+        ctx.shadowColor = "rgba(225,58,42,0.8)";
+        ctx.shadowBlur = 10;
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+        ctx.lineTo(p.x, p.y - (state.mode === "overhead" ? 18 : 28 * p.s));
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = "#E13A2A";
+        ctx.beginPath();
+        ctx.arc(p.x, p.y - (state.mode === "overhead" ? 18 : 28 * p.s), 2.4, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    };
+
+    const drawRock = (rock) => {
+      const p = project(rock.x, rock.z);
+      const s = (view.width < 520 ? 16 : 24) * p.s * rock.s;
+      ctx.fillStyle = "#3a342c";
+      ctx.beginPath();
+      ctx.moveTo(p.x - s, p.y);
+      ctx.lineTo(p.x - s * 0.4, p.y - s * 0.9);
+      ctx.lineTo(p.x + s * 0.2, p.y - s * 1.15);
+      ctx.lineTo(p.x + s * 0.9, p.y - s * 0.4);
+      ctx.lineTo(p.x + s * 0.7, p.y + s * 0.1);
+      ctx.closePath();
       ctx.fill();
-
-      for (let i = 1; i <= 6; i += 1) {
-        const z = 0.16 + i * 0.12;
-        const left = project(-0.92, z);
-        const right = project(0.92, z);
-        ctx.strokeStyle = `rgba(173,173,175,${0.08 + i * 0.02})`;
-        ctx.beginPath();
-        ctx.moveTo(left.x, left.y);
-        ctx.lineTo(right.x, right.y);
-        ctx.stroke();
-      }
-
-      const near = project(0, 0.92);
-      const far = project(0, 0.16);
-      ctx.strokeStyle = "#E13A2A";
-      ctx.shadowColor = "rgba(225,58,42,0.8)";
-      ctx.shadowBlur = 12 + state.core * 10;
-      ctx.lineWidth = 1.6;
+      ctx.fillStyle = "#5a5146";
       ctx.beginPath();
-      ctx.moveTo(far.x, far.y);
-      ctx.lineTo(near.x, near.y);
-      ctx.stroke();
-      ctx.shadowBlur = 0;
-
-      const core = project(0, 0.52);
-      for (let i = 0; i < 4; i += 1) {
-        const ring = ((state.time * 0.35 + i * 0.25) % 1) * (28 + state.core * 46);
-        ctx.strokeStyle = `rgba(225,58,42,${0.55 - i * 0.1})`;
-        ctx.beginPath();
-        ctx.ellipse(
-          core.x,
-          core.y,
-          Math.max(1, ring * (state.mode === "overhead" ? 1 : 1.4)),
-          Math.max(1, ring * 0.45),
-          0,
-          0,
-          Math.PI * 2
-        );
-        ctx.stroke();
-      }
-      ctx.fillStyle = "#E13A2A";
-      ctx.beginPath();
-      ctx.arc(core.x, core.y, 4 + state.core * 5, 0, Math.PI * 2);
+      ctx.moveTo(p.x - s * 0.4, p.y - s * 0.9);
+      ctx.lineTo(p.x + s * 0.2, p.y - s * 1.15);
+      ctx.lineTo(p.x + s * 0.15, p.y - s * 0.45);
+      ctx.closePath();
       ctx.fill();
     };
 
-    const drawCover = (cover) => {
-      const base = project(cover.x, cover.z);
-      const scale = view.width < 520 ? 0.72 : 1;
-      const w = 52 * base.s * (cover.w / 0.1) * scale;
-      const h = 28 * base.s * scale;
-      const top = 12 * base.s * scale;
-      ctx.fillStyle = cover.x < 0 ? "#23252a" : "#cfcfca";
+    const faction = (unit) => ({
+      body: unit.dark ? "#2a2c31" : "#ecece8",
+      plate: unit.dark ? "#3d4048" : "#f7f7f3",
+      trim: unit.dark ? "#8d9096" : "#bdbdb8",
+      sensor: unit.dark ? "#E13A2A" : "#1b1d21",
+    });
+
+    const drawTank = (unit) => {
+      const p = project(unit.x, unit.z);
+      const s = (view.width < 520 ? 18 : 26) * p.s;
+      const colors = faction(unit);
+      const facing = unit.dark ? 1 : -1;
+      ctx.fillStyle = unit.dark ? "#1a1c20" : "#c8c8c2";
+      ctx.fillRect(p.x - s * 0.95, p.y - s * 0.08, s * 1.9, s * 0.28);
+      ctx.fillStyle = colors.trim;
+      for (let i = 0; i < 5; i += 1) ctx.fillRect(p.x - s * 0.88 + i * s * 0.36, p.y - s * 0.02, s * 0.16, s * 0.16);
+      ctx.fillStyle = colors.body;
       ctx.beginPath();
-      ctx.moveTo(base.x - w / 2, base.y - h);
-      ctx.lineTo(base.x + w / 2, base.y - h);
-      ctx.lineTo(base.x + w / 2 + top, base.y - h - top);
-      ctx.lineTo(base.x - w / 2 + top, base.y - h - top);
+      ctx.moveTo(p.x - s * 0.92, p.y - s * 0.12);
+      ctx.lineTo(p.x - s * 0.62, p.y - s * 0.58);
+      ctx.lineTo(p.x + s * 0.55, p.y - s * 0.54);
+      ctx.lineTo(p.x + s * 0.98, p.y - s * 0.16);
+      ctx.lineTo(p.x + s * 0.78, p.y + s * 0.02);
+      ctx.lineTo(p.x - s * 0.82, p.y + s * 0.04);
       ctx.closePath();
-      ctx.fillStyle = cover.x < 0 ? "#3d4046" : "#f4f4f0";
       ctx.fill();
-      ctx.fillStyle = cover.x < 0 ? "#1b1d21" : "#bdbdb8";
-      ctx.fillRect(base.x + w / 2, base.y - h - top, top, h + top);
-      ctx.fillStyle = cover.x < 0 ? "#2a2c30" : "#e4e4df";
-      ctx.fillRect(base.x - w / 2, base.y - h, w, h);
+      ctx.fillStyle = colors.plate;
+      ctx.fillRect(p.x - s * 0.22, p.y - s * 0.82, s * 0.48, s * 0.28);
+      const barrel = s * (1.15 - unit.recoil * 0.22);
+      ctx.strokeStyle = unit.dark ? "#d0d0cc" : "#2a2c31";
+      ctx.lineWidth = Math.max(2, 2.6 * p.s);
+      ctx.beginPath();
+      ctx.moveTo(p.x + facing * s * 0.08, p.y - s * 0.66);
+      ctx.lineTo(p.x + facing * barrel, p.y - s * 0.7);
+      ctx.stroke();
+      ctx.fillStyle = colors.sensor;
+      ctx.fillRect(p.x - s * 0.16, p.y - s * 0.74, s * 0.34, Math.max(1.4, s * 0.07));
+      if (unit.flash > 0) {
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.fillStyle = `rgba(255, 214, 150, ${unit.flash})`;
+        ctx.beginPath();
+        ctx.arc(p.x + facing * barrel, p.y - s * 0.7, Math.max(2.4, 5.5 * p.s * unit.flash), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+      if (Math.abs(unit.vx) + Math.abs(unit.vz) > 0.01) {
+        ctx.fillStyle = "rgba(180,160,130,0.22)";
+        ctx.beginPath();
+        ctx.ellipse(p.x - facing * s * 0.9, p.y + s * 0.12, Math.max(2, s * 0.22), Math.max(1, s * 0.08), 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    };
+
+    const drawArtillery = (unit) => {
+      const p = project(unit.x, unit.z);
+      const s = (view.width < 520 ? 18 : 26) * p.s;
+      const colors = faction(unit);
+      const facing = unit.dark ? 1 : -1;
+      ctx.fillStyle = unit.dark ? "#1a1c20" : "#c8c8c2";
+      ctx.fillRect(p.x - s * 0.9, p.y - s * 0.04, s * 1.8, s * 0.24);
+      ctx.fillStyle = colors.body;
+      ctx.fillRect(p.x - s * 0.7, p.y - s * 0.42, s * 1.35, s * 0.38);
+      ctx.fillStyle = colors.plate;
+      ctx.fillRect(p.x - s * 0.18, p.y - s * 0.62, s * 0.4, s * 0.22);
+      const barrel = s * (1.35 - unit.recoil * 0.18);
+      ctx.strokeStyle = unit.dark ? "#d0d0cc" : "#2a2c31";
+      ctx.lineWidth = Math.max(2.2, 3 * p.s);
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y - s * 0.5);
+      ctx.lineTo(p.x + facing * barrel * 0.35, p.y - s * 1.15);
+      ctx.stroke();
+      if (unit.flash > 0) {
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.fillStyle = `rgba(255, 180, 90, ${unit.flash})`;
+        ctx.beginPath();
+        ctx.arc(p.x + facing * barrel * 0.35, p.y - s * 1.15, Math.max(2.5, 5 * p.s), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    };
+
+    const drawInterceptor = (unit) => {
+      const p = project(unit.x, unit.z);
+      const s = (view.width < 520 ? 15 : 20) * p.s;
+      const colors = faction(unit);
+      const dir = unit.dark ? 1 : -1;
+      ctx.fillStyle = colors.body;
+      ctx.beginPath();
+      ctx.moveTo(p.x - dir * s * 0.85, p.y - s * 0.02);
+      ctx.lineTo(p.x - dir * s * 0.25, p.y - s * 0.28);
+      ctx.lineTo(p.x + dir * s * 1.05, p.y - s * 0.08);
+      ctx.lineTo(p.x + dir * s * 0.7, p.y + s * 0.12);
+      ctx.lineTo(p.x - dir * s * 0.7, p.y + s * 0.1);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = colors.sensor;
+      ctx.fillRect(p.x + dir * s * 0.18, p.y - s * 0.18, s * 0.28, Math.max(1.2, s * 0.05));
+      if (unit.flash > 0) {
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.strokeStyle = `rgba(255, 230, 180, ${unit.flash})`;
+        ctx.beginPath();
+        ctx.moveTo(p.x + dir * s * 0.7, p.y - s * 0.1);
+        ctx.lineTo(p.x + dir * s * 1.25, p.y - s * 0.12);
+        ctx.stroke();
+        ctx.restore();
+      }
+    };
+
+    const drawGunship = (unit) => {
+      const ground = project(unit.x, unit.z);
+      const s = (view.width < 520 ? 16 : 22) * ground.s;
+      const colors = faction(unit);
+      const hover = (view.width < 520 ? 34 : 52) * ground.s;
+      const dir = unit.dark ? 1 : -1;
+      ctx.fillStyle = "rgba(0,0,0,0.28)";
+      ctx.beginPath();
+      ctx.ellipse(ground.x, ground.y + 5, Math.max(6, s * 0.85), Math.max(2.4, s * 0.24), 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.save();
+      ctx.translate(ground.x, ground.y - hover);
+      ctx.rotate(Math.sin(state.time * 2.2 + unit.bob) * 0.18 * dir);
+      ctx.fillStyle = colors.body;
+      ctx.beginPath();
+      ctx.moveTo(-dir * s * 0.95, s * 0.04);
+      ctx.lineTo(-dir * s * 0.15, -s * 0.22);
+      ctx.lineTo(dir * s * 1.05, -s * 0.04);
+      ctx.lineTo(dir * s * 0.35, s * 0.2);
+      ctx.lineTo(-dir * s * 0.55, s * 0.18);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = colors.plate;
+      ctx.beginPath();
+      ctx.moveTo(-s * 0.15, -s * 0.08);
+      ctx.lineTo(0, -s * 0.42);
+      ctx.lineTo(s * 0.55, -s * 0.06);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
     };
 
     const drawUnit = (unit) => {
-      const p = project(unit.x, unit.z);
-      const s = (view.width < 520 ? 14 : 20) * p.s;
-      const bob = Math.sin(state.time * 6 + unit.bob) * 1.2 * p.s;
-      ctx.fillStyle = unit.dark ? "#2b2d31" : "#ecece8";
-      ctx.strokeStyle = unit.dark ? "#8d8f93" : "#cfcfcb";
-      ctx.lineWidth = 1;
+      if (unit.kind === "artillery") drawArtillery(unit);
+      else if (unit.kind === "interceptor") drawInterceptor(unit);
+      else if (unit.kind === "gunship") drawGunship(unit);
+      else drawTank(unit);
+    };
+
+    const drawArc = (shot, arc, color) => {
+      const point = (t) => ({
+        x: shot.x + (shot.tx - shot.x) * t,
+        y: shot.y + (shot.ty - shot.y) * t - Math.sin(t * Math.PI) * arc,
+      });
+      const head = point(shot.t);
+      const tail = point(Math.max(0, shot.t - 0.16));
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.rect(p.x - s * 0.38, p.y - s * 1.7 + bob, s * 0.76, s * 0.7);
-      ctx.fill();
+      ctx.moveTo(tail.x, tail.y);
+      ctx.lineTo(head.x, head.y);
       ctx.stroke();
-      ctx.fillRect(p.x - s * 0.55, p.y - s * 1.05 + bob, s * 1.1, s * 1.15);
-      ctx.fillRect(p.x - s * 0.42, p.y + bob, s * 0.28, s * 0.7);
-      ctx.fillRect(p.x + s * 0.14, p.y + bob, s * 0.28, s * 0.7);
-      const dir = unit.dark ? 1 : -1;
-      ctx.strokeStyle = unit.dark ? "#d8d8d4" : "#2b2d31";
-      ctx.beginPath();
-      ctx.moveTo(p.x + dir * s * 0.4, p.y - s * 0.7 + bob);
-      ctx.lineTo(p.x + dir * s * 1.15, p.y - s * 0.85 + bob);
-      ctx.stroke();
-      if (unit.flash > 0) {
-        ctx.fillStyle = `rgba(255, 214, 170, ${unit.flash})`;
-        ctx.beginPath();
-        ctx.arc(p.x + dir * s * 1.2, p.y - s * 0.85 + bob, 3.2 * p.s, 0, Math.PI * 2);
-        ctx.fill();
-      }
+      ctx.fillStyle = "#ffd2a8";
+      ctx.fillRect(head.x - 1.8, head.y - 1.8, 3.6, 3.6);
     };
 
     const drawFx = () => {
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
       state.tracers.forEach((bolt) => {
         ctx.strokeStyle = bolt.dark ? "rgba(255,236,210,0.95)" : "rgba(225,58,42,0.95)";
-        ctx.lineWidth = 2.2;
+        ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.moveTo(bolt.x, bolt.y);
         ctx.lineTo(bolt.x + (bolt.tx - bolt.x) * 0.42, bolt.y + (bolt.ty - bolt.y) * 0.42);
         ctx.stroke();
+      });
+      state.shells.forEach((shell) => drawArc(shell, view.height * 0.22, "rgba(255, 176, 92, 0.9)"));
+      state.missiles.forEach((shell) => drawArc(shell, view.height * 0.1, "rgba(225,90,50,0.9)"));
+      ctx.restore();
+      state.smoke.forEach((plume) => {
+        ctx.fillStyle = `rgba(70,64,58,${(plume.life / plume.max) * 0.28})`;
+        ctx.beginPath();
+        ctx.arc(plume.x, plume.y, Math.max(2, plume.r), 0, Math.PI * 2);
+        ctx.fill();
       });
       state.particles.forEach((p) => {
         ctx.globalAlpha = Math.max(0, p.life / p.max);
@@ -552,28 +807,42 @@
         ctx.ellipse(shock.x, shock.y, Math.max(1, shock.r), Math.max(1, shock.r * 0.42), 0, 0, Math.PI * 2);
         ctx.stroke();
       });
-      if (state.pulse > 0) {
-        ctx.fillStyle = `rgba(225,58,42,${state.pulse * 0.12})`;
+      if (state.pulse > 0 || state.mode === "endgame") {
+        const beamX = view.width * 0.5;
+        const intensity = state.pulse > 0 ? state.pulse : 0.35 + state.core * 0.4;
+        const beam = ctx.createLinearGradient(beamX, 0, beamX, view.height);
+        beam.addColorStop(0, `rgba(225,58,42,${0.15 + intensity * 0.55})`);
+        beam.addColorStop(1, "rgba(225,58,42,0)");
+        ctx.fillStyle = beam;
+        ctx.fillRect(beamX - 5, 0, 10, view.height * 0.72);
+        ctx.fillStyle = `rgba(225,58,42,${intensity * 0.12})`;
         ctx.fillRect(0, 0, view.width, view.height);
       }
     };
 
     const render = () => {
-      drawChamber();
+      ctx.save();
+      if (state.shake > 0 && !reduceMotion) {
+        ctx.translate(rand(-state.shake, state.shake) * 0.35, rand(-state.shake, state.shake) * 0.25);
+      }
+      drawSky();
+      drawTerrain();
+      const groundUnits = state.units.filter((unit) => unit.kind !== "gunship");
+      const airUnits = state.units.filter((unit) => unit.kind === "gunship");
       const drawables = [
-        ...state.covers.map((cover) => ({ z: cover.z, draw: () => drawCover(cover) })),
-        ...state.units.map((unit) => ({ z: unit.z, draw: () => drawUnit(unit) })),
+        ...state.rocks.map((rock) => ({ z: rock.z, draw: () => drawRock(rock) })),
+        ...groundUnits.map((unit) => ({ z: unit.z, draw: () => drawUnit(unit) })),
       ].sort((a, b) => a.z - b.z);
       drawables.forEach((item) => item.draw());
+      airUnits.sort((a, b) => a.z - b.z).forEach((unit) => drawGunship(unit));
       drawFx();
+      ctx.restore();
     };
 
     const seedClash = () => {
-      spawnUnits();
-      spawnCovers();
-      spawnBeams();
+      spawnWorld();
       for (let i = 0; i < 18; i += 1) updateUnits(0.08);
-      for (let i = 0; i < 10; i += 1) updateFx(0.05);
+      for (let i = 0; i < 12; i += 1) updateFx(0.05);
       render();
     };
 
@@ -607,10 +876,12 @@
       button.addEventListener("click", () => setMode(button.dataset.mode));
     });
 
-    if (pulseBtn) pulseBtn.addEventListener("click", () => {
-      triggerPulse();
-      render();
-    });
+    if (pulseBtn) {
+      pulseBtn.addEventListener("click", () => {
+        triggerStrike();
+        render();
+      });
+    }
 
     if (pauseBtn) {
       pauseBtn.addEventListener("click", () => {
@@ -620,16 +891,16 @@
       });
     }
 
-    const dropFlare = (event) => {
+    canvas.addEventListener("pointerdown", (event) => {
       const rect = canvas.getBoundingClientRect();
       const x = ((event.clientX - rect.left) / rect.width) * view.width;
       const y = ((event.clientY - rect.top) / rect.height) * view.height;
       addShock(x, y, 1.3);
+      state.shake = 7;
+      state.shells.push({ x: view.width * 0.5, y: view.height * 0.2, tx: x, ty: y, t: 0, dark: true });
       for (let i = 0; i < 16; i += 1) addParticle(x, y, "#E13A2A", rand(0.8, 3), 0.6, rand(1, 2.4));
       render();
-    };
-
-    canvas.addEventListener("pointerdown", dropFlare);
+    });
 
     window.addEventListener("resize", () => {
       view = resizeCanvas();
@@ -702,4 +973,36 @@
       drawEmbers(false);
     });
   }
+
+  const lightbox = document.getElementById("lightbox");
+  const lightboxImage = document.getElementById("lightbox-image");
+  const lightboxClose = document.getElementById("lightbox-close");
+  const closeLightbox = () => {
+    if (!lightbox) return;
+    lightbox.hidden = true;
+    if (lightboxImage) {
+      lightboxImage.hidden = true;
+      lightboxImage.removeAttribute("src");
+    }
+    document.body.style.overflow = "";
+  };
+  document.querySelectorAll(".archive-card").forEach((card) => {
+    card.addEventListener("click", () => {
+      if (!lightbox || !lightboxImage) return;
+      lightboxImage.src = card.dataset.full;
+      lightboxImage.alt = card.dataset.alt || "Conceptual outdoor artwork";
+      lightboxImage.hidden = false;
+      lightbox.hidden = false;
+      document.body.style.overflow = "hidden";
+    });
+  });
+  if (lightboxClose) lightboxClose.addEventListener("click", closeLightbox);
+  if (lightbox) {
+    lightbox.addEventListener("click", (event) => {
+      if (event.target === lightbox) closeLightbox();
+    });
+  }
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") closeLightbox();
+  });
 })();

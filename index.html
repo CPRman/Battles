@@ -6,7 +6,7 @@
     <title>BATTLES · A Genisly System</title>
     <meta
       name="description"
-      content="Three-dimensional pressure. A clock. Unreleased. Two figures. One room. The countdown is already running. An independent Unreal Engine combat-game experiment for Windows by Christopher Riley."
+      content="Three-dimensional pressure. A clock. Unreleased. An experimental Unreal Engine outdoor vehicle and artillery warfare project for Windows by Christopher Riley."
     />
     <meta name="theme-color" content="#f6f6f4" />
     <meta name="color-scheme" content="light" />
@@ -19,27 +19,27 @@
     <meta property="og:title" content="BATTLES · A Genisly System" />
     <meta
       property="og:description"
-      content="Three-dimensional pressure. A clock. Unreleased. Two figures. One room. The countdown is already running."
+      content="Three-dimensional pressure. A clock. Unreleased. Outdoor vehicle and artillery warfare."
     />
-    <meta property="og:image" content="https://battles.genisly.com/assets/battles-clash-wide.jpg" />
+    <meta property="og:image" content="https://battles.genisly.com/assets/battles-outdoor-clash.jpg" />
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1280" />
     <meta property="og:image:height" content="720" />
     <meta
       property="og:image:alt"
-      content="Conceptual artwork: dark graphite and stark white armored squads clash across a circular chamber floor marked by a glowing vermilion line."
+      content="Conceptual artwork: dark graphite and stark white battle tanks and gunships clash across a rugged highland valley under breaking sun shafts."
     />
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="BATTLES · A Genisly System" />
     <meta
       name="twitter:description"
-      content="Three-dimensional pressure. A clock. Unreleased. Two figures. One room. The countdown is already running."
+      content="Three-dimensional pressure. A clock. Unreleased. Outdoor vehicle and artillery warfare."
     />
-    <meta name="twitter:image" content="https://battles.genisly.com/assets/battles-clash-wide.jpg" />
+    <meta name="twitter:image" content="https://battles.genisly.com/assets/battles-outdoor-clash.jpg" />
     <meta
       name="twitter:image:alt"
-      content="Conceptual artwork: dark graphite and stark white armored squads clash across a circular chamber floor marked by a glowing vermilion line."
+      content="Conceptual artwork: dark graphite and stark white battle tanks and gunships clash across a rugged highland valley under breaking sun shafts."
     />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -68,7 +68,7 @@
         <nav class="site-nav" id="site-nav" aria-label="Primary">
           <a href="#overview">Overview</a>
           <a href="#pillars">Pillars</a>
-          <a href="#chamber">Chamber</a>
+          <a href="#battlefield">Battlefield</a>
           <a href="#dossier">Dossier</a>
           <a href="#access">Access</a>
         </nav>
@@ -98,7 +98,7 @@
           <p class="protocol">Protocol 07 // Combat experiment</p>
           <h1 id="hero-title">BATTLES</h1>
           <p class="tagline">Three-dimensional pressure. A clock. Unreleased.</p>
-          <p class="lead">Two figures. One room. The countdown is already running.</p>
+          <p class="lead">Outdoor vehicle and artillery warfare. The countdown is already running.</p>
           <p class="credit">By Christopher Riley</p>
 
           <dl class="meta-strip">
@@ -122,48 +122,70 @@
         </div>
 
         <figure class="hero-showcase">
-          <div class="showcase-stage" id="showcase-stage">
+          <div class="showcase-stage is-video-scene" id="showcase-stage">
             <div class="showcase-slide is-active" data-index="0">
+              <video
+                id="hero-video"
+                autoplay
+                muted
+                loop
+                playsinline
+                poster="assets/battles-outdoor-clash.jpg"
+                preload="metadata"
+                aria-label="Conceptual looping outdoor vehicle battle video across a highland valley. Imagery is conceptual."
+              >
+                <source src="assets/battles-outdoor-loop.mp4" type="video/mp4" />
+              </video>
               <img
-                src="assets/battles-clash-wide.jpg"
+                class="hero-video-poster"
+                src="assets/battles-outdoor-clash.jpg"
                 width="1280"
                 height="720"
-                alt="Conceptual artwork: dark graphite and stark white armored squads clash across a circular chamber floor marked by a glowing vermilion line."
+                alt="Conceptual artwork: dark graphite and stark white battle tanks and gunships clash across a rugged highland valley under breaking sun shafts."
               />
             </div>
             <div class="showcase-slide" data-index="1">
-              <picture>
-                <source srcset="assets/battles-art.webp" type="image/webp" />
-                <img
-                  src="assets/battles-art.png"
-                  width="1280"
-                  height="720"
-                  alt="Conceptual key art: two armored figures, one dark graphite and one white, facing each other in a bright circular chamber divided by a thin red line."
-                />
-              </picture>
+              <img
+                src="assets/battles-outdoor-clash.jpg"
+                width="1280"
+                height="720"
+                alt="Conceptual artwork: heavy tanks and gunships clash across a vast highland valley under dramatic breaking sun shafts."
+              />
             </div>
             <div class="showcase-slide" data-index="2">
               <img
-                src="assets/battles-endgame-wide.jpg"
+                src="assets/battles-outdoor-aerial.jpg"
                 width="1280"
                 height="720"
-                alt="Conceptual artwork: graphite and white squads converge on a towering vermilion objective core across multi-tier bridges."
+                alt="Conceptual artwork: a high-angle outdoor battlefield across mountain canyons and rocky mesas, with tanks, artillery, gunships, and vermilion objective beacons."
               />
             </div>
+            <div class="showcase-slide" data-index="3">
+              <img
+                src="assets/battles-outdoor-endgame.jpg"
+                width="1280"
+                height="720"
+                alt="Conceptual artwork: tank divisions, mobile artillery, fortified hilltop bases, and gunships under a vermilion strategic energy strike on a dusk ridge."
+              />
+            </div>
+            <button class="video-toggle" type="button" id="video-toggle" aria-pressed="false">Pause loop</button>
             <span class="corner tl" aria-hidden="true"></span>
             <span class="corner tr" aria-hidden="true"></span>
             <span class="corner bl" aria-hidden="true"></span>
             <span class="corner br" aria-hidden="true"></span>
           </div>
-          <div class="showcase-tabs" role="tablist" aria-label="Conceptual artwork scenes">
+          <div class="showcase-tabs" role="tablist" aria-label="Conceptual outdoor artwork scenes">
             <button class="showcase-tab is-active" type="button" role="tab" aria-selected="true" data-index="0">
-              01 // Large-Scale Clash
+              01 // Live Clash
             </button>
             <button class="showcase-tab" type="button" role="tab" aria-selected="false" data-index="1" tabindex="-1">
-              02 // The Chamber
+              02 // Highland Front
             </button>
             <button class="showcase-tab" type="button" role="tab" aria-selected="false" data-index="2" tabindex="-1">
-              03 // Endgame Core
+              03 // Canyon Theater
+            </button>
+            <button class="showcase-tab" type="button" role="tab" aria-selected="false" data-index="3" tabindex="-1">
+              04 // Strategic Endgame
             </button>
           </div>
           <figcaption>Imagery is conceptual.</figcaption>
@@ -228,7 +250,7 @@
               <p class="protocol">Fragment 01 // Pressure</p>
               <h3>Three-dimensional pressure</h3>
               <p>
-                BATTLES is an independent Unreal Engine combat-game experiment for Windows. Development included 3D environments and combat mechanics. The key art holds the same idea in one room: two figures, facing, with nowhere else to stand.
+                BATTLES is an independent Unreal Engine combat-game experiment for Windows. Development included 3D environments and combat mechanics. The current direction is outdoor vehicle and artillery warfare, inspired by classic large-scale RTS games such as Total Annihilation.
               </p>
               <ul class="chip-row">
                 <li>3D environments</li>
@@ -279,13 +301,13 @@
         </div>
       </section>
 
-      <section class="chamber" id="chamber" aria-labelledby="chamber-title">
-        <div class="chamber-inner">
+      <section class="battlefield" id="battlefield" aria-labelledby="battlefield-title">
+        <div class="battlefield-inner">
           <div class="section-head section-head-dark">
             <p class="protocol">Conceptual simulation // Imagery is conceptual</p>
-            <h2 id="chamber-title">Chamber</h2>
+            <h2 id="battlefield-title">Battlefield</h2>
             <p class="section-lead">
-              A live site study of large-scale pressure inside a circular megachamber. The squads, tracers, clock, and pulse are conceptual. They do not describe unreleased mechanics, player counts, or numbers.
+              A live site study of large-scale outdoor pressure across a highland valley. The tanks, artillery, gunships, clock, and strike are conceptual. They do not describe unreleased mechanics, player counts, or numbers.
             </p>
           </div>
         </div>
@@ -297,7 +319,7 @@
               width="1440"
               height="810"
               role="img"
-              aria-label="Conceptual animated battle simulation inside a circular megachamber. Imagery is conceptual."
+              aria-label="Conceptual animated outdoor vehicle and artillery battle simulation. Imagery is conceptual."
             ></canvas>
             <div class="battle-hud" aria-live="polite">
               <p class="protocol">Conceptual clock</p>
@@ -305,6 +327,13 @@
               <p class="tension-label" id="battle-mode-label">Full Assault</p>
             </div>
             <p class="battle-caption">CONCEPTUAL SIMULATION // IMAGERY IS CONCEPTUAL.</p>
+            <div class="pressure-gauge" aria-hidden="true">
+              <span class="pressure-label">Conceptual telemetry // Frontline pressure</span>
+              <div class="pressure-track">
+                <span class="pressure-graphite" id="pressure-graphite"></span>
+                <span class="pressure-white" id="pressure-white"></span>
+              </div>
+            </div>
           </div>
 
           <div class="battle-controls">
@@ -312,22 +341,22 @@
               <button class="mode-btn is-active" type="button" role="tab" aria-selected="true" data-mode="assault">
                 Full Assault
               </button>
-              <button class="mode-btn" type="button" role="tab" aria-selected="false" data-mode="siege" tabindex="-1">
-                Objective Siege
+              <button class="mode-btn" type="button" role="tab" aria-selected="false" data-mode="barrage" tabindex="-1">
+                Artillery Barrage
               </button>
               <button class="mode-btn" type="button" role="tab" aria-selected="false" data-mode="endgame" tabindex="-1">
-                Endgame Surge
+                Endgame Strike
               </button>
               <button class="mode-btn" type="button" role="tab" aria-selected="false" data-mode="overhead" tabindex="-1">
                 Tactical Overhead
               </button>
             </div>
             <div class="battle-actions">
-              <button class="battle-btn" type="button" id="pulse-btn">Trigger Pulse</button>
+              <button class="battle-btn" type="button" id="pulse-btn">Trigger Strike</button>
               <button class="battle-btn" type="button" id="pause-btn" aria-pressed="false">Pause</button>
             </div>
             <p class="study-note">
-              Click or tap the arena to drop a conceptual flare. This is a site study, not a playable build.
+              Click or tap the battlefield to call a conceptual artillery flare. This is a site study, not a playable build.
             </p>
           </div>
         </div>
@@ -335,14 +364,14 @@
 
       <section class="endgame-banner" id="endgame" aria-labelledby="endgame-title">
         <img
-          src="assets/battles-endgame-wide.jpg"
+          src="assets/battles-outdoor-endgame.jpg"
           width="1280"
           height="720"
-          alt="Conceptual artwork: graphite and white squads converge on a towering vermilion objective core across multi-tier bridges."
+          alt="Conceptual artwork: tank divisions, mobile artillery, fortified hilltop bases, and gunships under a vermilion strategic energy strike on a dusk ridge."
         />
         <canvas id="ember-canvas" aria-hidden="true"></canvas>
         <div class="endgame-copy">
-          <p class="protocol">Conceptual artwork // Endgame core</p>
+          <p class="protocol">Conceptual artwork // Strategic endgame</p>
           <h2 id="endgame-title">Fictional endgame systems</h2>
           <p>
             The development record names fictional endgame systems. This image is a conceptual study. It does not establish how those systems work.
@@ -350,6 +379,39 @@
           <p class="endgame-note">Imagery is conceptual.</p>
         </div>
       </section>
+
+      <section class="archive" id="archive" aria-labelledby="archive-title">
+        <div class="section-head">
+          <p class="protocol">Visual archive // Conceptual stills</p>
+          <h2 id="archive-title">Archive</h2>
+          <p class="section-lead">
+            Three conceptual outdoor studies of the highland theater. Select a plate to inspect it. Imagery is conceptual.
+          </p>
+        </div>
+        <div class="archive-grid">
+          <button class="archive-card" type="button" data-full="assets/battles-outdoor-clash.jpg" data-alt="Conceptual artwork: heavy tanks and gunships clash across a highland valley.">
+            <img src="assets/battles-outdoor-clash.jpg" width="1280" height="720" alt="" />
+            <span>01 // Highland Front</span>
+          </button>
+          <button class="archive-card" type="button" data-full="assets/battles-outdoor-aerial.jpg" data-alt="Conceptual artwork: an aerial outdoor battlefield across canyons and mesas.">
+            <img src="assets/battles-outdoor-aerial.jpg" width="1280" height="720" alt="" />
+            <span>02 // Canyon Theater</span>
+          </button>
+          <button class="archive-card" type="button" data-full="assets/battles-outdoor-endgame.jpg" data-alt="Conceptual artwork: tank divisions and gunships under a vermilion strategic strike.">
+            <img src="assets/battles-outdoor-endgame.jpg" width="1280" height="720" alt="" />
+            <span>03 // Strategic Endgame</span>
+          </button>
+        </div>
+        <p class="archive-note">IMAGERY IS CONCEPTUAL.</p>
+      </section>
+
+      <div class="lightbox" id="lightbox" hidden>
+        <button class="lightbox-close" type="button" id="lightbox-close" aria-label="Close archive image">Close</button>
+        <figure class="lightbox-frame">
+          <img id="lightbox-image" alt="" hidden />
+          <figcaption>IMAGERY IS CONCEPTUAL.</figcaption>
+        </figure>
+      </div>
 
       <section class="dossier" id="dossier" aria-labelledby="dossier-title">
         <div class="section-head">
@@ -470,7 +532,7 @@
         <nav class="footer-nav" aria-label="Footer">
           <a href="#overview">Overview</a>
           <a href="#pillars">Pillars</a>
-          <a href="#chamber">Chamber</a>
+          <a href="#battlefield">Battlefield</a>
           <a href="#dossier">Dossier</a>
           <a href="#access">Access</a>
           <a href="mailto:beta@genisly.com">beta@genisly.com</a>
