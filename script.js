@@ -89,6 +89,28 @@
   let showcaseIndex = 0;
   let showcaseTimer = 0;
 
+  const heroVideo = document.getElementById("hero-video");
+  const videoToggle = document.getElementById("video-toggle");
+  let videoPausedByUser = reduceMotion;
+
+  const syncVideo = () => {
+    if (!heroVideo || !showcaseStage) return;
+    const onVideoScene = showcaseIndex === 0;
+    showcaseStage.classList.toggle("is-video-scene", onVideoScene);
+    showcaseStage.classList.toggle("is-reduced-motion", reduceMotion);
+    showcaseStage.classList.toggle("is-video-paused", videoPausedByUser || !onVideoScene);
+    if (!onVideoScene || videoPausedByUser || reduceMotion) {
+      heroVideo.pause();
+    } else {
+      const playAttempt = heroVideo.play();
+      if (playAttempt && playAttempt.catch) playAttempt.catch(() => {});
+    }
+    if (videoToggle) {
+      videoToggle.setAttribute("aria-pressed", String(videoPausedByUser || reduceMotion));
+      videoToggle.textContent = videoPausedByUser || reduceMotion ? "Play loop" : "Pause loop";
+    }
+  };
+
   const setShowcase = (index) => {
     showcaseIndex = (index + slides.length) % slides.length;
     slides.forEach((slide, i) => slide.classList.toggle("is-active", i === showcaseIndex));
@@ -98,20 +120,30 @@
       tab.setAttribute("aria-selected", String(selected));
       tab.tabIndex = selected ? 0 : -1;
     });
+    syncVideo();
   };
 
   showcaseTabs.forEach((tab) => {
     tab.addEventListener("click", () => {
       setShowcase(Number(tab.dataset.index));
-      if (showcaseTimer) window.clearInterval(showcaseTimer);
-      if (!reduceMotion) {
-        showcaseTimer = window.setInterval(() => setShowcase(showcaseIndex + 1), 7000);
-      }
     });
   });
 
-  if (!reduceMotion) {
-    showcaseTimer = window.setInterval(() => setShowcase(showcaseIndex + 1), 7000);
+  if (videoToggle) {
+    videoToggle.addEventListener("click", () => {
+      videoPausedByUser = !videoPausedByUser;
+      syncVideo();
+    });
+  }
+
+  if (heroVideo) {
+    heroVideo.muted = true;
+    heroVideo.playsInline = true;
+    if (reduceMotion) {
+      heroVideo.pause();
+      heroVideo.removeAttribute("autoplay");
+    }
+    syncVideo();
   }
 
   if (showcaseStage && !reduceMotion) {
@@ -119,7 +151,7 @@
       const rect = showcaseStage.getBoundingClientRect();
       const x = ((event.clientX - rect.left) / rect.width - 0.5) * 12;
       const y = ((event.clientY - rect.top) / rect.height - 0.5) * 10;
-      const active = showcaseStage.querySelector(".showcase-slide.is-active img");
+      const active = showcaseStage.querySelector(".showcase-slide.is-active img, .showcase-slide.is-active video");
       if (active) active.style.translate = `${x}px ${y}px`;
     });
     showcaseStage.addEventListener("pointerleave", () => {
@@ -134,13 +166,15 @@
   const clockValue = document.getElementById("clock-value");
   const modeLabel = document.getElementById("battle-mode-label");
   const pulseBtn = document.getElementById("pulse-btn");
-  const pauseBtn = document.getElementById("pause-btn");
+    const pauseBtn = document.getElementById("pause-btn");
+    const pressureGraphite = document.getElementById("pressure-graphite");
+    const pressureWhite = document.getElementById("pressure-white");
   const modeButtons = [...document.querySelectorAll(".battle-controls .mode-btn")];
 
   if (canvas) {
     const ctx = canvas.getContext("2d", { alpha: false });
     const CYCLE = 48;
-    const UNIT_COUNT = 56;
+    const UNIT_COUNT = 42;
     const state = {
       mode: "assault",
       paused: false,
@@ -153,9 +187,14 @@
       units: [],
       covers: [],
       tracers: [],
+      missiles: [],
+      shields: [],
       particles: [],
+      smoke: [],
       shocks: [],
       beams: [],
+      shake: 0,
+      pressure: 0.5,
     };
 
     const modeNames = {
@@ -184,7 +223,7 @@
     const project = (x, z) => {
       if (state.mode === "overhead") {
         const cx = view.width * 0.5;
-        const cy = view.height * 0.54;
+        const cy = view.height * (view.width < 520 ? 0.6 : 0.54);
         const radius = Math.min(view.width, view.height) * 0.42;
         return {
           x: cx + x * radius,
@@ -192,8 +231,8 @@
           s: 1,
         };
       }
-      const horizon = view.height * 0.28;
-      const depth = view.height * 0.66;
+      const horizon = view.height * (view.width < 520 ? 0.36 : 0.28);
+      const depth = view.height * (view.width < 520 ? 0.52 : 0.66);
       const persp = 0.46 + z * 0.78;
       return {
         x: view.width * 0.5 + x * view.width * 0.46 * persp,
@@ -204,18 +243,28 @@
 
     const spawnUnits = () => {
       state.units = [];
+      state.tracers = [];
+      state.missiles = [];
+      state.shields = [];
+      state.particles = [];
+      state.smoke = [];
+      state.shocks = [];
       for (let i = 0; i < UNIT_COUNT; i += 1) {
         const dark = i < UNIT_COUNT / 2;
         const squad = i % 4;
+        const kind = i % 5 === 0 ? "gunship" : i % 3 === 0 ? "interceptor" : "tank";
         state.units.push({
           dark,
           squad,
+          kind,
           x: dark ? rand(-0.88, -0.22) : rand(0.22, 0.88),
           z: 0.22 + (squad * 0.16) + rand(-0.05, 0.08),
           vx: 0,
           vz: 0,
           fire: rand(0.05, 0.45),
           flash: 0,
+          recoil: 0,
+          turret: dark ? 0.15 : Math.PI - 0.15,
           bob: rand(0, Math.PI * 2),
         });
       }
@@ -264,6 +313,7 @@
 
     const triggerPulse = () => {
       state.pulse = 1;
+      state.shake = 10;
       addShock(view.width * 0.5, view.height * 0.62, 2.4);
       for (let i = 0; i < 36; i += 1) {
         addParticle(view.width * 0.5, view.height * 0.58, "#E13A2A", rand(1.2, 4.2), rand(0.5, 1.1), rand(1.2, 2.6));
@@ -332,23 +382,55 @@
         unit.vx *= 0.86;
         unit.vz *= 0.86;
         avoidCover(unit);
+        if (unit.kind === "interceptor") {
+          unit.vx += Math.sin(state.time * 2.4 + unit.bob) * 0.18 * dt;
+        }
+        if (unit.kind === "gunship") {
+          unit.z = clamp(unit.z + Math.sin(state.time * 1.6 + unit.bob) * 0.04 * dt, 0.12, 0.94);
+        }
         unit.flash = Math.max(0, unit.flash - dt * 6);
-        unit.fire -= dt * aggression;
+        unit.recoil = Math.max(0, unit.recoil - dt * 5);
+        unit.fire -= dt * aggression * (unit.kind === "interceptor" ? 1.6 : 1);
+        if (enemy) {
+          unit.turret = Math.atan2(enemy.z - unit.z, enemy.x - unit.x);
+        }
         if (enemy && unit.fire <= 0) {
-          unit.fire = rand(0.16, 0.48) / aggression;
+          unit.fire = (unit.kind === "tank" ? rand(0.42, 0.8) : rand(0.12, 0.32)) / aggression;
           unit.flash = 1;
+          unit.recoil = unit.kind === "tank" ? 1 : 0.35;
           const from = project(unit.x, unit.z);
           const to = project(enemy.x, enemy.z);
-          state.tracers.push({
-            x: from.x,
-            y: from.y - 10 * from.s,
-            tx: to.x,
-            ty: to.y - 10 * to.s,
-            life: 1,
-            dark: unit.dark,
-          });
+          const lift = unit.kind === "gunship" ? 28 * from.s : 10 * from.s;
+          if (unit.kind === "gunship") {
+            state.missiles.push({
+              x: from.x,
+              y: from.y - lift,
+              tx: to.x,
+              ty: to.y - 8 * to.s,
+              t: 0,
+              dark: unit.dark,
+            });
+          } else {
+            state.tracers.push({
+              x: from.x,
+              y: from.y - lift,
+              tx: to.x,
+              ty: to.y - 10 * to.s,
+              life: 1,
+              dark: unit.dark,
+            });
+          }
         }
       });
+      const graphite = state.units.filter((unit) => unit.dark);
+      const white = state.units.filter((unit) => !unit.dark);
+      const gPush = graphite.reduce((sum, unit) => sum + (unit.x + 1), 0) / Math.max(1, graphite.length);
+      const wPush = white.reduce((sum, unit) => sum + (1 - unit.x), 0) / Math.max(1, white.length);
+      state.pressure = clamp(0.5 + (gPush - wPush) * 0.35, 0.18, 0.82);
+      if (pressureGraphite && pressureWhite) {
+        pressureGraphite.style.width = `${state.pressure * 100}%`;
+        pressureWhite.style.width = `${(1 - state.pressure) * 100}%`;
+      }
     };
 
     const updateFx = (dt) => {
@@ -358,9 +440,40 @@
         bolt.y += (bolt.ty - bolt.y) * 0.28;
         if (bolt.life < 0.18) {
           addParticle(bolt.tx, bolt.ty, bolt.dark ? "#f2f2ee" : "#E13A2A", rand(0.6, 2.2), 0.35, rand(1, 2.2));
+          if (state.shields.length < 10) {
+            state.shields.push({ x: bolt.tx, y: bolt.ty, life: 0.55, dark: !bolt.dark });
+          }
         }
         return bolt.life > 0;
       });
+      state.missiles = state.missiles.filter((shell) => {
+        shell.t += dt * 1.05;
+        if (shell.t >= 1) {
+          for (let i = 0; i < 8; i += 1) addParticle(shell.tx, shell.ty, "#E13A2A", rand(0.8, 2.6), 0.45, rand(1, 2.2));
+          return false;
+        }
+        return true;
+      });
+      state.shields = state.shields.filter((shield) => {
+        shield.life -= dt * 3.2;
+        return shield.life > 0;
+      });
+      if (state.smoke.length < 28 && Math.random() < 0.4) {
+        state.smoke.push({
+          x: rand(view.width * 0.15, view.width * 0.85),
+          y: view.height * rand(0.55, 0.9),
+          r: rand(10, 22),
+          life: rand(1.2, 2.2),
+          max: 2.2,
+        });
+      }
+      state.smoke = state.smoke.filter((plume) => {
+        plume.life -= dt;
+        plume.y -= 8 * dt;
+        plume.r += 6 * dt;
+        return plume.life > 0;
+      });
+      state.shake = Math.max(0, state.shake - dt * 18);
       state.particles = state.particles.filter((p) => {
         p.life -= dt;
         p.x += p.vx;
@@ -461,7 +574,7 @@
 
       const core = project(0, 0.52);
       for (let i = 0; i < 4; i += 1) {
-        const ring = ((state.time * 0.35 + i * 0.25) % 1) * (28 + state.core * 46);
+        const ring = ((state.time * 0.35 + i * 0.25) % 1) * (16 + state.core * 22);
         ctx.strokeStyle = `rgba(225,58,42,${0.55 - i * 0.1})`;
         ctx.beginPath();
         ctx.ellipse(
@@ -502,35 +615,177 @@
       ctx.fillRect(base.x - w / 2, base.y - h, w, h);
     };
 
-    const drawUnit = (unit) => {
+    const faction = (unit) => ({
+      body: unit.dark ? "#2a2c31" : "#ecece8",
+      plate: unit.dark ? "#3d4048" : "#f7f7f3",
+      trim: unit.dark ? "#8d9096" : "#bdbdb8",
+      sensor: unit.dark ? "#E13A2A" : "#1b1d21",
+    });
+
+    const drawReflection = (x, y, w, h, color) => {
+      ctx.save();
+      ctx.globalAlpha = 0.2;
+      ctx.fillStyle = color;
+      ctx.fillRect(x - w / 2, y + 3, w, h);
+      ctx.restore();
+    };
+
+    const drawTank = (unit) => {
       const p = project(unit.x, unit.z);
-      const s = (view.width < 520 ? 14 : 20) * p.s;
-      const bob = Math.sin(state.time * 6 + unit.bob) * 1.2 * p.s;
-      ctx.fillStyle = unit.dark ? "#2b2d31" : "#ecece8";
-      ctx.strokeStyle = unit.dark ? "#8d8f93" : "#cfcfcb";
-      ctx.lineWidth = 1;
+      const s = (view.width < 520 ? 20 : 28) * p.s;
+      const colors = faction(unit);
+      const dir = Math.cos(unit.turret) >= 0 ? 1 : -1;
+      const facing = unit.dark ? 1 : -1;
+      drawReflection(p.x, p.y, s * 1.7, s * 0.42, colors.body);
+
+      ctx.fillStyle = unit.dark ? "#1a1c20" : "#c8c8c2";
+      ctx.fillRect(p.x - s * 0.95, p.y - s * 0.08, s * 1.9, s * 0.28);
+      ctx.fillStyle = colors.trim;
+      for (let i = 0; i < 5; i += 1) {
+        ctx.fillRect(p.x - s * 0.88 + i * s * 0.36, p.y - s * 0.02, s * 0.16, s * 0.16);
+      }
+
+      ctx.fillStyle = colors.body;
       ctx.beginPath();
-      ctx.rect(p.x - s * 0.38, p.y - s * 1.7 + bob, s * 0.76, s * 0.7);
+      ctx.moveTo(p.x - s * 0.92, p.y - s * 0.12);
+      ctx.lineTo(p.x - s * 0.62, p.y - s * 0.58);
+      ctx.lineTo(p.x + s * 0.55, p.y - s * 0.54);
+      ctx.lineTo(p.x + s * 0.98, p.y - s * 0.16);
+      ctx.lineTo(p.x + s * 0.78, p.y + s * 0.02);
+      ctx.lineTo(p.x - s * 0.82, p.y + s * 0.04);
+      ctx.closePath();
       ctx.fill();
+      ctx.strokeStyle = colors.trim;
+      ctx.lineWidth = 1;
       ctx.stroke();
-      ctx.fillRect(p.x - s * 0.55, p.y - s * 1.05 + bob, s * 1.1, s * 1.15);
-      ctx.fillRect(p.x - s * 0.42, p.y + bob, s * 0.28, s * 0.7);
-      ctx.fillRect(p.x + s * 0.14, p.y + bob, s * 0.28, s * 0.7);
-      const dir = unit.dark ? 1 : -1;
-      ctx.strokeStyle = unit.dark ? "#d8d8d4" : "#2b2d31";
+
+      ctx.fillStyle = colors.plate;
       ctx.beginPath();
-      ctx.moveTo(p.x + dir * s * 0.4, p.y - s * 0.7 + bob);
-      ctx.lineTo(p.x + dir * s * 1.15, p.y - s * 0.85 + bob);
+      ctx.moveTo(p.x - s * 0.28, p.y - s * 0.52);
+      ctx.lineTo(p.x - s * 0.18, p.y - s * 0.82);
+      ctx.lineTo(p.x + s * 0.22, p.y - s * 0.8);
+      ctx.lineTo(p.x + s * 0.34, p.y - s * 0.5);
+      ctx.closePath();
+      ctx.fill();
+
+      const barrel = s * (1.15 - unit.recoil * 0.22);
+      ctx.strokeStyle = unit.dark ? "#d0d0cc" : "#2a2c31";
+      ctx.lineWidth = Math.max(2, 2.6 * p.s);
+      ctx.beginPath();
+      ctx.moveTo(p.x + facing * s * 0.08, p.y - s * 0.66);
+      ctx.lineTo(p.x + facing * barrel, p.y - s * 0.7);
       ctx.stroke();
+
+      ctx.fillStyle = colors.sensor;
+      ctx.fillRect(p.x - s * 0.16, p.y - s * 0.74, s * 0.34, Math.max(1.4, s * 0.07));
+
       if (unit.flash > 0) {
-        ctx.fillStyle = `rgba(255, 214, 170, ${unit.flash})`;
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.fillStyle = `rgba(255, 214, 150, ${unit.flash})`;
         ctx.beginPath();
-        ctx.arc(p.x + dir * s * 1.2, p.y - s * 0.85 + bob, 3.2 * p.s, 0, Math.PI * 2);
+        ctx.arc(p.x + facing * barrel, p.y - s * 0.7, Math.max(2.4, 5.5 * p.s * unit.flash), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      if (Math.abs(unit.vx) + Math.abs(unit.vz) > 0.01) {
+        ctx.fillStyle = "rgba(180,170,150,0.18)";
+        ctx.beginPath();
+        ctx.ellipse(p.x - facing * s * 0.9, p.y + s * 0.12, Math.max(2, s * 0.22), Math.max(1, s * 0.08), 0, 0, Math.PI * 2);
         ctx.fill();
       }
     };
 
+    const drawInterceptor = (unit) => {
+      const p = project(unit.x, unit.z);
+      const s = (view.width < 520 ? 16 : 22) * p.s;
+      const colors = faction(unit);
+      const dir = unit.dark ? 1 : -1;
+      drawReflection(p.x, p.y, s * 1.5, s * 0.24, colors.body);
+      ctx.fillStyle = colors.body;
+      ctx.beginPath();
+      ctx.moveTo(p.x - dir * s * 0.85, p.y - s * 0.02);
+      ctx.lineTo(p.x - dir * s * 0.25, p.y - s * 0.28);
+      ctx.lineTo(p.x + dir * s * 1.05, p.y - s * 0.08);
+      ctx.lineTo(p.x + dir * s * 0.7, p.y + s * 0.12);
+      ctx.lineTo(p.x - dir * s * 0.7, p.y + s * 0.1);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = colors.trim;
+      ctx.stroke();
+      ctx.fillStyle = colors.plate;
+      ctx.fillRect(p.x - s * 0.18, p.y - s * 0.2, s * 0.42, s * 0.1);
+      ctx.fillStyle = colors.sensor;
+      ctx.fillRect(p.x + dir * s * 0.18, p.y - s * 0.18, s * 0.28, Math.max(1.2, s * 0.05));
+      ctx.fillStyle = unit.dark ? "#4a4d54" : "#d8d8d2";
+      ctx.fillRect(p.x - dir * s * 0.55, p.y - s * 0.02, s * 0.18, s * 0.12);
+      if (unit.flash > 0) {
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.strokeStyle = `rgba(255, 230, 180, ${unit.flash})`;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(p.x + dir * s * 0.7, p.y - s * 0.1);
+        ctx.lineTo(p.x + dir * s * 1.25, p.y - s * 0.12);
+        ctx.stroke();
+        ctx.restore();
+      }
+    };
+
+    const drawGunship = (unit) => {
+      const ground = project(unit.x, unit.z);
+      const s = (view.width < 520 ? 18 : 24) * ground.s;
+      const colors = faction(unit);
+      const hover = (view.width < 520 ? 22 : 34) * ground.s;
+      const bank = Math.sin(state.time * 2.2 + unit.bob) * 0.22;
+      const dir = unit.dark ? 1 : -1;
+      ctx.fillStyle = "rgba(0,0,0,0.32)";
+      ctx.beginPath();
+      ctx.ellipse(ground.x, ground.y + 5, Math.max(6, s * 0.85), Math.max(2.4, s * 0.24), 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.save();
+      ctx.translate(ground.x, ground.y - hover);
+      ctx.rotate(bank * dir);
+      ctx.fillStyle = colors.body;
+      ctx.beginPath();
+      ctx.moveTo(-dir * s * 0.95, s * 0.04);
+      ctx.lineTo(-dir * s * 0.15, -s * 0.22);
+      ctx.lineTo(dir * s * 1.05, -s * 0.04);
+      ctx.lineTo(dir * s * 0.35, s * 0.2);
+      ctx.lineTo(-dir * s * 0.55, s * 0.18);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = colors.plate;
+      ctx.beginPath();
+      ctx.moveTo(-s * 0.15, -s * 0.08);
+      ctx.lineTo(0, -s * 0.42);
+      ctx.lineTo(s * 0.55, -s * 0.06);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = colors.sensor;
+      ctx.fillRect(-s * 0.08, -s * 0.16, s * 0.24, Math.max(1.2, s * 0.05));
+      ctx.restore();
+      if (unit.flash > 0) {
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.fillStyle = `rgba(225, 90, 50, ${unit.flash})`;
+        ctx.beginPath();
+        ctx.arc(ground.x + dir * s * 0.9, ground.y - hover, Math.max(2, 3.8 * ground.s), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    };
+
+    const drawUnit = (unit) => {
+      if (unit.kind === "gunship") drawGunship(unit);
+      else if (unit.kind === "interceptor") drawInterceptor(unit);
+      else drawTank(unit);
+    };
+
     const drawFx = () => {
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
       state.tracers.forEach((bolt) => {
         ctx.strokeStyle = bolt.dark ? "rgba(255,236,210,0.95)" : "rgba(225,58,42,0.95)";
         ctx.lineWidth = 2.2;
@@ -538,6 +793,31 @@
         ctx.moveTo(bolt.x, bolt.y);
         ctx.lineTo(bolt.x + (bolt.tx - bolt.x) * 0.42, bolt.y + (bolt.ty - bolt.y) * 0.42);
         ctx.stroke();
+      });
+      state.missiles.forEach((shell) => {
+        const x = shell.x + (shell.tx - shell.x) * shell.t;
+        const y = shell.y + (shell.ty - shell.y) * shell.t - Math.sin(shell.t * Math.PI) * 36;
+        ctx.strokeStyle = "rgba(225,90,50,0.9)";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(x - 8, y + 4);
+        ctx.lineTo(x, y);
+        ctx.stroke();
+        ctx.fillStyle = "#ffd2a8";
+        ctx.fillRect(x - 1.5, y - 1.5, 3, 3);
+      });
+      state.shields.forEach((shield) => {
+        ctx.strokeStyle = `rgba(180,220,255,${shield.life * 0.55})`;
+        ctx.beginPath();
+        ctx.arc(shield.x, shield.y, Math.max(2, (0.55 - shield.life) * 10 + 3), 0, Math.PI * 2);
+        ctx.stroke();
+      });
+      ctx.restore();
+      state.smoke.forEach((plume) => {
+        ctx.fillStyle = `rgba(90,90,92,${plume.life / plume.max * 0.22})`;
+        ctx.beginPath();
+        ctx.arc(plume.x, plume.y, Math.max(2, plume.r), 0, Math.PI * 2);
+        ctx.fill();
       });
       state.particles.forEach((p) => {
         ctx.globalAlpha = Math.max(0, p.life / p.max);
@@ -559,13 +839,21 @@
     };
 
     const render = () => {
+      ctx.save();
+      if (state.shake > 0 && !reduceMotion) {
+        ctx.translate(rand(-state.shake, state.shake) * 0.35, rand(-state.shake, state.shake) * 0.25);
+      }
       drawChamber();
+      const groundUnits = state.units.filter((unit) => unit.kind !== "gunship");
+      const airUnits = state.units.filter((unit) => unit.kind === "gunship");
       const drawables = [
         ...state.covers.map((cover) => ({ z: cover.z, draw: () => drawCover(cover) })),
-        ...state.units.map((unit) => ({ z: unit.z, draw: () => drawUnit(unit) })),
+        ...groundUnits.map((unit) => ({ z: unit.z, draw: () => drawUnit(unit) })),
       ].sort((a, b) => a.z - b.z);
       drawables.forEach((item) => item.draw());
+      airUnits.sort((a, b) => a.z - b.z).forEach((unit) => drawGunship(unit));
       drawFx();
+      ctx.restore();
     };
 
     const seedClash = () => {
@@ -625,6 +913,7 @@
       const x = ((event.clientX - rect.left) / rect.width) * view.width;
       const y = ((event.clientY - rect.top) / rect.height) * view.height;
       addShock(x, y, 1.3);
+      state.shake = 7;
       for (let i = 0; i < 16; i += 1) addParticle(x, y, "#E13A2A", rand(0.8, 3), 0.6, rand(1, 2.4));
       render();
     };
@@ -702,4 +991,36 @@
       drawEmbers(false);
     });
   }
+
+  const lightbox = document.getElementById("lightbox");
+  const lightboxImage = document.getElementById("lightbox-image");
+  const lightboxClose = document.getElementById("lightbox-close");
+  const closeLightbox = () => {
+    if (!lightbox) return;
+    lightbox.hidden = true;
+    if (lightboxImage) {
+      lightboxImage.hidden = true;
+      lightboxImage.removeAttribute("src");
+    }
+    document.body.style.overflow = "";
+  };
+  document.querySelectorAll(".archive-card").forEach((card) => {
+    card.addEventListener("click", () => {
+      if (!lightbox || !lightboxImage) return;
+      lightboxImage.src = card.dataset.full;
+      lightboxImage.alt = card.dataset.alt || "Conceptual vehicle artwork";
+      lightboxImage.hidden = false;
+      lightbox.hidden = false;
+      document.body.style.overflow = "hidden";
+    });
+  });
+  if (lightboxClose) lightboxClose.addEventListener("click", closeLightbox);
+  if (lightbox) {
+    lightbox.addEventListener("click", (event) => {
+      if (event.target === lightbox) closeLightbox();
+    });
+  }
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") closeLightbox();
+  });
 })();

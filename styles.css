@@ -870,10 +870,48 @@ main,
 
 .showcase-slide img,
 .showcase-slide picture,
-.showcase-slide picture img {
+.showcase-slide picture img,
+.showcase-slide video {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+.hero-video-poster {
+  display: none;
+}
+
+.showcase-stage.is-reduced-motion .hero-video-poster,
+.showcase-stage.is-video-paused .hero-video-poster {
+  display: block;
+  position: absolute;
+  inset: 0;
+}
+
+.showcase-stage.is-reduced-motion #hero-video,
+.showcase-stage.is-video-paused #hero-video {
+  opacity: 0;
+}
+
+.video-toggle {
+  position: absolute;
+  right: 0.85rem;
+  bottom: 0.85rem;
+  z-index: 3;
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(11, 11, 13, 0.72);
+  color: #f4f4f2;
+  padding: 0.45rem 0.65rem;
+  font-family: var(--mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.showcase-stage:not(.is-video-scene) .video-toggle {
+  display: none;
 }
 
 .showcase-slide.is-active img {
@@ -970,7 +1008,7 @@ main,
 .battle-caption {
   position: absolute;
   right: 1rem;
-  bottom: 0.85rem;
+  top: 1rem;
   z-index: 2;
   margin: 0;
   color: #d0d0cc;
@@ -978,6 +1016,47 @@ main,
   font-size: 0.64rem;
   letter-spacing: 0.12em;
   pointer-events: none;
+}
+
+.pressure-gauge {
+  position: absolute;
+  left: 1rem;
+  right: 1rem;
+  bottom: 0.75rem;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.pressure-label {
+  display: block;
+  margin-bottom: 0.35rem;
+  color: #c8c8c4;
+  font-family: var(--mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.pressure-track {
+  display: flex;
+  height: 3px;
+  background: #2a2b2e;
+}
+
+.pressure-graphite,
+.pressure-white {
+  display: block;
+  height: 100%;
+}
+
+.pressure-graphite {
+  width: 50%;
+  background: #8d9096;
+}
+
+.pressure-white {
+  width: 50%;
+  background: #f2f2ee;
 }
 
 .battle-controls {
@@ -1109,16 +1188,135 @@ main,
   }
 
   .battle-caption {
+    display: none;
+  }
+
+  .pressure-gauge {
     left: 0.6rem;
     right: 0.6rem;
-    bottom: 0.55rem;
-    font-size: 0.56rem;
+    bottom: 0.5rem;
+  }
+
+  .battle-hud {
+    max-width: 8.4rem;
   }
 
   .endgame-copy {
     width: min(calc(100% - 1.4rem), var(--max));
     margin-left: 0.7rem;
     padding: 4.2rem 0;
+  }
+}
+
+.archive {
+  width: min(calc(100% - 2.5rem), var(--max));
+  margin: 0 auto;
+  padding: 4.2rem 0 3.4rem;
+}
+
+.archive-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.archive-card {
+  appearance: none;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+  color: inherit;
+}
+
+.archive-card img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+}
+
+.archive-card span {
+  display: block;
+  padding: 0.55rem 0.6rem 0.65rem;
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.archive-note {
+  margin: 0.8rem 0 0;
+  color: var(--slate);
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+}
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 1.2rem;
+  background: rgba(11, 11, 13, 0.88);
+}
+
+.lightbox[hidden] {
+  display: none;
+}
+
+.lightbox-frame {
+  margin: 0;
+  width: min(100%, 72rem);
+}
+
+.lightbox-frame img {
+  width: 100%;
+  max-height: 78vh;
+  object-fit: contain;
+  background: #070709;
+}
+
+.lightbox-frame figcaption,
+.lightbox-close {
+  font-family: var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.lightbox-frame figcaption {
+  margin-top: 0.7rem;
+  color: #d8d8d4;
+  font-size: 0.68rem;
+}
+
+.lightbox-close {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: transparent;
+  color: #f4f4f2;
+  padding: 0.45rem 0.65rem;
+  font-size: 0.64rem;
+  cursor: pointer;
+}
+
+@media (max-width: 760px) {
+  .archive {
+    width: min(calc(100% - 1.4rem), var(--max));
+    padding: 3.1rem 0;
+  }
+
+  .archive-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .video-toggle {
+    right: 0.55rem;
+    bottom: 0.55rem;
   }
 }
 
