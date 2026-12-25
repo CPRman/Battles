@@ -248,10 +248,12 @@ main,
 
 .hero {
   display: grid;
-  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
-  gap: 2.5rem;
-  align-items: center;
-  padding: 3.4rem 0 4.2rem;
+  gap: 2rem;
+  padding: 2.2rem 0 2.6rem;
+}
+
+.hero-copy {
+  max-width: 44rem;
 }
 
 .protocol {
@@ -266,7 +268,8 @@ main,
 .section-head h2,
 .pillar-panel h3,
 .mode-copy h3,
-.access-plate h3 {
+.access-plate h3,
+.endgame-copy h2 {
   margin: 0;
   font-weight: 500;
   letter-spacing: -0.055em;
@@ -274,7 +277,7 @@ main,
 }
 
 .hero h1 {
-  font-size: clamp(3.6rem, 8vw, 6.6rem);
+  font-size: clamp(3.2rem, 7vw, 5.6rem);
 }
 
 .tagline {
@@ -841,8 +844,290 @@ main,
   }
 }
 
+.hero-showcase {
+  margin: 0;
+}
+
+.showcase-stage {
+  position: relative;
+  overflow: hidden;
+  background: #0b0b0d;
+  border: 1px solid var(--line);
+  aspect-ratio: 16 / 9;
+}
+
+.showcase-slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.7s ease;
+}
+
+.showcase-slide.is-active {
+  opacity: 1;
+  z-index: 1;
+}
+
+.showcase-slide img,
+.showcase-slide picture,
+.showcase-slide picture img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.showcase-slide.is-active img {
+  animation: kenburns 14s ease-in-out infinite alternate;
+  transform-origin: center center;
+  will-change: transform;
+}
+
+.showcase-stage .corner {
+  z-index: 2;
+}
+
+.showcase-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.75rem;
+}
+
+.showcase-tab {
+  appearance: none;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--ink);
+  padding: 0.55rem 0.7rem;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.showcase-tab.is-active {
+  border-color: var(--ink);
+  box-shadow: inset 2px 0 0 var(--vermilion);
+}
+
+.hero-showcase figcaption {
+  margin-top: 0.7rem;
+  color: var(--slate);
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+@keyframes kenburns {
+  from { transform: scale(1.02) translate3d(0, 0, 0); }
+  to { transform: scale(1.08) translate3d(-1.4%, -1%, 0); }
+}
+
+.chamber {
+  padding-bottom: 3.4rem;
+}
+
+.battle-shell {
+  width: min(calc(100% - 1.4rem), 92rem);
+  margin: 0 auto;
+}
+
+.battle-stage {
+  position: relative;
+  background: #070709;
+  border: 1px solid #2c2d30;
+  overflow: hidden;
+}
+
+#battle-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  cursor: crosshair;
+  touch-action: manipulation;
+}
+
+.battle-hud {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  z-index: 2;
+  min-width: 9.5rem;
+  padding: 0.7rem 0.8rem 0.75rem;
+  background: rgba(11, 11, 13, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  pointer-events: none;
+}
+
+.battle-hud .protocol,
+.battle-hud .tension-label {
+  color: #b7b7b4;
+}
+
+.battle-caption {
+  position: absolute;
+  right: 1rem;
+  bottom: 0.85rem;
+  z-index: 2;
+  margin: 0;
+  color: #d0d0cc;
+  font-family: var(--mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.12em;
+  pointer-events: none;
+}
+
+.battle-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) auto;
+  gap: 0.8rem 1rem;
+  margin-top: 0.85rem;
+  align-items: start;
+}
+
+.battle-controls .mode-list {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.battle-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.battle-btn {
+  appearance: none;
+  border: 1px solid #f4f4f2;
+  background: #141518;
+  color: #f4f4f2;
+  padding: 0.85rem 1rem;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.battle-btn[aria-pressed="true"] {
+  box-shadow: inset 2px 0 0 var(--vermilion);
+}
+
+.battle-controls .study-note {
+  grid-column: 1 / -1;
+}
+
+.endgame-banner {
+  position: relative;
+  min-height: min(78vh, 42rem);
+  overflow: hidden;
+  background: #070709;
+  color: #f4f4f2;
+}
+
+.endgame-banner > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: saturate(1.05) contrast(1.05);
+}
+
+#ember-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.endgame-banner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(11, 11, 13, 0.78) 0%, rgba(11, 11, 13, 0.28) 48%, rgba(11, 11, 13, 0.55) 100%),
+    linear-gradient(180deg, rgba(11, 11, 13, 0.2), rgba(11, 11, 13, 0.55));
+}
+
+.endgame-copy {
+  position: relative;
+  z-index: 2;
+  width: min(calc(100% - 2.5rem), var(--max));
+  margin: 0 auto;
+  padding: 6.5rem 0;
+  max-width: 36rem;
+  margin-left: max(1.25rem, calc((100% - var(--max)) / 2));
+}
+
+.endgame-copy .protocol,
+.endgame-copy p {
+  color: #d5d5d1;
+}
+
+.endgame-copy h2 {
+  font-size: clamp(2.2rem, 5vw, 4rem);
+  margin-bottom: 1rem;
+}
+
+.endgame-note {
+  margin-top: 1.1rem;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+@media (max-width: 980px) {
+  .battle-controls,
+  .battle-controls .mode-list {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .battle-actions {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 760px) {
+  .showcase-tabs,
+  .battle-controls,
+  .battle-controls .mode-list {
+    grid-template-columns: 1fr;
+  }
+
+  .battle-hud {
+    top: 0.6rem;
+    left: 0.6rem;
+    padding: 0.5rem 0.6rem;
+  }
+
+  #battle-canvas {
+    aspect-ratio: 4 / 3;
+  }
+
+  .battle-caption {
+    left: 0.6rem;
+    right: 0.6rem;
+    bottom: 0.55rem;
+    font-size: 0.56rem;
+  }
+
+  .endgame-copy {
+    width: min(calc(100% - 1.4rem), var(--max));
+    margin-left: 0.7rem;
+    padding: 4.2rem 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .showcase-slide.is-active img {
+    animation: none;
   }
 }
