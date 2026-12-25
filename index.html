@@ -21,13 +21,13 @@
       property="og:description"
       content="Three-dimensional pressure. A clock. Unreleased. Two figures. One room. The countdown is already running."
     />
-    <meta property="og:image" content="https://battles.genisly.com/assets/battles-art.png" />
-    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image" content="https://battles.genisly.com/assets/battles-clash-wide.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1280" />
     <meta property="og:image:height" content="720" />
     <meta
       property="og:image:alt"
-      content="Conceptual key art: two armored figures facing each other in a bright circular chamber divided by a thin red line."
+      content="Conceptual artwork: dark graphite and stark white armored squads clash across a circular chamber floor marked by a glowing vermilion line."
     />
 
     <meta name="twitter:card" content="summary_large_image" />
@@ -36,10 +36,10 @@
       name="twitter:description"
       content="Three-dimensional pressure. A clock. Unreleased. Two figures. One room. The countdown is already running."
     />
-    <meta name="twitter:image" content="https://battles.genisly.com/assets/battles-art.png" />
+    <meta name="twitter:image" content="https://battles.genisly.com/assets/battles-clash-wide.jpg" />
     <meta
       name="twitter:image:alt"
-      content="Conceptual key art: two armored figures facing each other in a bright circular chamber divided by a thin red line."
+      content="Conceptual artwork: dark graphite and stark white armored squads clash across a circular chamber floor marked by a glowing vermilion line."
     />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -121,21 +121,50 @@
           </dl>
         </div>
 
-        <figure class="art-plate">
-          <div class="art-frame">
+        <figure class="hero-showcase">
+          <div class="showcase-stage" id="showcase-stage">
+            <div class="showcase-slide is-active" data-index="0">
+              <img
+                src="assets/battles-clash-wide.jpg"
+                width="1280"
+                height="720"
+                alt="Conceptual artwork: dark graphite and stark white armored squads clash across a circular chamber floor marked by a glowing vermilion line."
+              />
+            </div>
+            <div class="showcase-slide" data-index="1">
+              <picture>
+                <source srcset="assets/battles-art.webp" type="image/webp" />
+                <img
+                  src="assets/battles-art.png"
+                  width="1280"
+                  height="720"
+                  alt="Conceptual key art: two armored figures, one dark graphite and one white, facing each other in a bright circular chamber divided by a thin red line."
+                />
+              </picture>
+            </div>
+            <div class="showcase-slide" data-index="2">
+              <img
+                src="assets/battles-endgame-wide.jpg"
+                width="1280"
+                height="720"
+                alt="Conceptual artwork: graphite and white squads converge on a towering vermilion objective core across multi-tier bridges."
+              />
+            </div>
             <span class="corner tl" aria-hidden="true"></span>
             <span class="corner tr" aria-hidden="true"></span>
             <span class="corner bl" aria-hidden="true"></span>
             <span class="corner br" aria-hidden="true"></span>
-            <picture>
-              <source srcset="assets/battles-art.webp" type="image/webp" />
-              <img
-                src="assets/battles-art.png"
-                width="1280"
-                height="720"
-                alt="Conceptual key art: two armored figures, one dark graphite and one white, facing each other in a bright circular chamber divided by a thin red line."
-              />
-            </picture>
+          </div>
+          <div class="showcase-tabs" role="tablist" aria-label="Conceptual artwork scenes">
+            <button class="showcase-tab is-active" type="button" role="tab" aria-selected="true" data-index="0">
+              01 // Large-Scale Clash
+            </button>
+            <button class="showcase-tab" type="button" role="tab" aria-selected="false" data-index="1" tabindex="-1">
+              02 // The Chamber
+            </button>
+            <button class="showcase-tab" type="button" role="tab" aria-selected="false" data-index="2" tabindex="-1">
+              03 // Endgame Core
+            </button>
           </div>
           <figcaption>Imagery is conceptual.</figcaption>
         </figure>
@@ -253,123 +282,72 @@
       <section class="chamber" id="chamber" aria-labelledby="chamber-title">
         <div class="chamber-inner">
           <div class="section-head section-head-dark">
-            <p class="protocol">Conceptual study // Not a build readout</p>
+            <p class="protocol">Conceptual simulation // Imagery is conceptual</p>
             <h2 id="chamber-title">Chamber</h2>
             <p class="section-lead">
-              A site study of the circular room in the key art. Toggle a verified research area. The clock and tension line are conceptual. They do not describe unreleased mechanics or numbers.
+              A live site study of large-scale pressure inside a circular megachamber. The squads, tracers, clock, and pulse are conceptual. They do not describe unreleased mechanics, player counts, or numbers.
             </p>
           </div>
+        </div>
 
-          <div class="chamber-stage">
-            <div class="chamber-visual" data-mode="environments">
-              <svg class="chamber-svg" viewBox="0 0 640 640" role="img" aria-labelledby="chamber-svg-title chamber-svg-desc">
-                <title id="chamber-svg-title">Conceptual chamber study</title>
-                <desc id="chamber-svg-desc">
-                  A circular chamber with two abstract figures and a thin vermilion dividing line. This drawing is a conceptual study, not gameplay.
-                </desc>
-                <defs>
-                  <radialGradient id="floorGlow" cx="50%" cy="58%" r="48%">
-                    <stop offset="0%" stop-color="#ffffff" stop-opacity="0.16" />
-                    <stop offset="100%" stop-color="#0b0b0d" stop-opacity="0" />
-                  </radialGradient>
-                </defs>
-                <circle class="ring ring-outer" cx="320" cy="320" r="292" />
-                <circle class="ring ring-mid" cx="320" cy="320" r="248" />
-                <circle class="ring ring-inner" cx="320" cy="320" r="198" />
-                <circle class="chamber-disk" cx="320" cy="320" r="198" />
-                <ellipse class="floor-glow" cx="320" cy="368" rx="168" ry="78" fill="url(#floorGlow)" />
-                <g class="panel-ticks" aria-hidden="true">
-                  <line x1="320" y1="28" x2="320" y2="58" />
-                  <line x1="320" y1="582" x2="320" y2="612" />
-                  <line x1="28" y1="320" x2="58" y2="320" />
-                  <line x1="582" y1="320" x2="612" y2="320" />
-                </g>
-                <g class="figure figure-dark" aria-hidden="true">
-                  <path d="M214 206 h18 l7 12 -3 16 h-26 l-3-16 z" />
-                  <path d="M202 238 h42 l6 22 -8 8 v36 h-10 v52 h-12 v-52 h-8 v52 h-12 v-52 h-10 v-36 l-8-8 z" />
-                </g>
-                <g class="figure figure-light" aria-hidden="true">
-                  <path d="M408 206 h18 l7 12 -3 16 h-26 l-3-16 z" />
-                  <path d="M396 238 h42 l6 22 -8 8 v36 h-10 v52 h-12 v-52 h-8 v52 h-12 v-52 h-10 v-36 l-8-8 z" />
-                </g>
-                <line class="divide-line" x1="122" y1="392" x2="518" y2="392" />
-                <circle class="clock-pip" cx="320" cy="392" r="3.5" />
-              </svg>
-
-              <div class="readout" aria-live="polite">
-                <p class="protocol">Conceptual clock</p>
-                <p class="clock-value" id="clock-value">00:48</p>
-                <p class="tension-label">Tension readout // Study</p>
-                <div class="tension-track" aria-hidden="true">
-                  <span class="tension-fill" id="tension-fill"></span>
-                </div>
-              </div>
+        <div class="battle-shell">
+          <div class="battle-stage">
+            <canvas
+              id="battle-canvas"
+              width="1440"
+              height="810"
+              role="img"
+              aria-label="Conceptual animated battle simulation inside a circular megachamber. Imagery is conceptual."
+            ></canvas>
+            <div class="battle-hud" aria-live="polite">
+              <p class="protocol">Conceptual clock</p>
+              <p class="clock-value" id="clock-value">00:48</p>
+              <p class="tension-label" id="battle-mode-label">Full Assault</p>
             </div>
-
-            <div class="chamber-controls">
-              <div class="mode-list" role="tablist" aria-label="Verified research areas">
-                <button
-                  class="mode-btn is-active"
-                  type="button"
-                  role="tab"
-                  id="mode-environments"
-                  aria-selected="true"
-                  aria-controls="mode-copy"
-                  data-mode="environments"
-                >
-                  3D Environments
-                </button>
-                <button
-                  class="mode-btn"
-                  type="button"
-                  role="tab"
-                  id="mode-combat"
-                  aria-selected="false"
-                  aria-controls="mode-copy"
-                  data-mode="combat"
-                  tabindex="-1"
-                >
-                  Combat Mechanics
-                </button>
-                <button
-                  class="mode-btn"
-                  type="button"
-                  role="tab"
-                  id="mode-objectives"
-                  aria-selected="false"
-                  aria-controls="mode-copy"
-                  data-mode="objectives"
-                  tabindex="-1"
-                >
-                  Timed Objectives
-                </button>
-                <button
-                  class="mode-btn"
-                  type="button"
-                  role="tab"
-                  id="mode-endgame"
-                  aria-selected="false"
-                  aria-controls="mode-copy"
-                  data-mode="endgame"
-                  tabindex="-1"
-                >
-                  Fictional Endgame Systems
-                </button>
-              </div>
-
-              <div class="mode-copy" id="mode-copy" role="tabpanel" aria-labelledby="mode-environments">
-                <p class="protocol" id="mode-kicker">Study 01 // 3D Environments</p>
-                <h3 id="mode-title">The room is the first system.</h3>
-                <p id="mode-body">
-                  Development included 3D environments. This drawing studies the circular chamber from the key art. It is not a map, a level list, or a claim about unreleased spaces.
-                </p>
-              </div>
-
-              <p class="study-note">
-                Conceptual study only. Imagery is conceptual. No unreleased mechanic, duration, or count is stated here.
-              </p>
-            </div>
+            <p class="battle-caption">CONCEPTUAL SIMULATION // IMAGERY IS CONCEPTUAL.</p>
           </div>
+
+          <div class="battle-controls">
+            <div class="mode-list" role="tablist" aria-label="Conceptual simulation modes">
+              <button class="mode-btn is-active" type="button" role="tab" aria-selected="true" data-mode="assault">
+                Full Assault
+              </button>
+              <button class="mode-btn" type="button" role="tab" aria-selected="false" data-mode="siege" tabindex="-1">
+                Objective Siege
+              </button>
+              <button class="mode-btn" type="button" role="tab" aria-selected="false" data-mode="endgame" tabindex="-1">
+                Endgame Surge
+              </button>
+              <button class="mode-btn" type="button" role="tab" aria-selected="false" data-mode="overhead" tabindex="-1">
+                Tactical Overhead
+              </button>
+            </div>
+            <div class="battle-actions">
+              <button class="battle-btn" type="button" id="pulse-btn">Trigger Pulse</button>
+              <button class="battle-btn" type="button" id="pause-btn" aria-pressed="false">Pause</button>
+            </div>
+            <p class="study-note">
+              Click or tap the arena to drop a conceptual flare. This is a site study, not a playable build.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="endgame-banner" id="endgame" aria-labelledby="endgame-title">
+        <img
+          src="assets/battles-endgame-wide.jpg"
+          width="1280"
+          height="720"
+          alt="Conceptual artwork: graphite and white squads converge on a towering vermilion objective core across multi-tier bridges."
+        />
+        <canvas id="ember-canvas" aria-hidden="true"></canvas>
+        <div class="endgame-copy">
+          <p class="protocol">Conceptual artwork // Endgame core</p>
+          <h2 id="endgame-title">Fictional endgame systems</h2>
+          <p>
+            The development record names fictional endgame systems. This image is a conceptual study. It does not establish how those systems work.
+          </p>
+          <p class="endgame-note">Imagery is conceptual.</p>
         </div>
       </section>
 
